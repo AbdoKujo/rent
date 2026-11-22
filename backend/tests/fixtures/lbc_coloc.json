@@ -1,0 +1,248 @@
+{
+ "list_id": 3305991716,
+ "first_publication_date": "2026-11-10 00:11:56",
+ "expiration_date": "2027-01-09 00:11:56",
+ "index_date": "2026-11-10 00:11:56",
+ "status": "active",
+ "category_id": "11",
+ "category_name": "Colocations",
+ "subject": "Colocation studio",
+ "body": "Merci de bien lire l’annonce \n\nStudio a partager (donc chambre à partager) de préférence une femme.\n\nPour dépanner ou moyen long termes.\n\nStudio propre et organisé.\n\nMerci de vous decrire et laissez votre numéro",
+ "brand": "leboncoin",
+ "ad_type": "offer",
+ "url": "https://www.leboncoin.fr/ad/colocations/3305991716",
+ "price": [
+  175
+ ],
+ "price_cents": 17500,
+ "images": {
+  "nb_images": 0
+ },
+ "attributes": [
+  {
+   "key": "profile_picture_url",
+   "value": "https://img.leboncoin.fr/api/v1/tenants/9a6387a1-6259-4f2c-a887-7e67f23dd4cb/domains/20bda58f-d650-462e-a72a-a5a7ecf2bf88/buckets/21d2b0bc-e54c-4b64-a30b-89127b18b785/images/profile/pictures/default/8262ec9f-b71e-5a83-b5b9-0a8a0352e5f8?rule=pp-small",
+   "values": [
+    "https://img.leboncoin.fr/api/v1/tenants/9a6387a1-6259-4f2c-a887-7e67f23dd4cb/domains/20bda58f-d650-462e-a72a-a5a7ecf2bf88/buckets/21d2b0bc-e54c-4b64-a30b-89127b18b785/images/profile/pictures/default/8262ec9f-b71e-5a83-b5b9-0a8a0352e5f8?rule=pp-small"
+   ],
+   "value_label": "https://img.leboncoin.fr/api/v1/tenants/9a6387a1-6259-4f2c-a887-7e67f23dd4cb/domains/20bda58f-d650-462e-a72a-a5a7ecf2bf88/buckets/21d2b0bc-e54c-4b64-a30b-89127b18b785/images/profile/pictures/default/8262ec9f-b71e-5a83-b5b9-0a8a0352e5f8?rule=pp-small",
+   "generic": false
+  },
+  {
+   "key": "real_estate_type",
+   "value": "2",
+   "values": [
+    "2"
+   ],
+   "key_label": "Type de bien",
+   "value_label": "Appartement",
+   "generic": true
+  },
+  {
+   "key": "furnished",
+   "value": "1",
+   "values": [
+    "1"
+   ],
+   "key_label": "Ce bien est :",
+   "value_label": "Meublé",
+   "generic": true
+  },
+  {
+   "key": "square",
+   "value": "30",
+   "values": [
+    "30"
+   ],
+   "key_label": "Surface habitable",
+   "value_label": "30 m²",
+   "value_label_reader": "30 Mètres carrés",
+   "generic": true
+  },
+  {
+   "key": "rooms",
+   "value": "1",
+   "values": [
+    "1"
+   ],
+   "key_label": "Nombre de pièces",
+   "value_label": "1",
+   "generic": true
+  },
+  {
+   "key": "bedrooms",
+   "value": "1",
+   "values": [
+    "1"
+   ],
+   "key_label": "Nombre de chambres",
+   "value_label": "1 ch.",
+   "generic": true
+  },
+  {
+   "key": "monthly_charges",
+   "value": "0",
+   "values": [
+    "0"
+   ],
+   "key_label": "Charges locatives",
+   "value_label": "0 €",
+   "value_label_reader": "0 Euro",
+   "generic": false
+  },
+  {
+   "key": "district_id",
+   "value": "3000148",
+   "values": [
+    "3000148"
+   ],
+   "value_label": "3000148",
+   "generic": false
+  },
+  {
+   "key": "district_visibility",
+   "value": "true",
+   "values": [
+    "true"
+   ],
+   "value_label": "true",
+   "generic": false
+  },
+  {
+   "key": "district_type_id",
+   "value": "9",
+   "values": [
+    "9"
+   ],
+   "value_label": "9",
+   "generic": false
+  },
+  {
+   "key": "district_resolution_type",
+   "value": "integration",
+   "values": [
+    "integration"
+   ],
+   "value_label": "integration",
+   "generic": false
+  },
+  {
+   "key": "nb_roommates",
+   "value": "1",
+   "values": [
+    "1"
+   ],
+   "key_label": "Nombre de colocataires",
+   "value_label": "1",
+   "generic": true
+  },
+  {
+   "key": "is_public_rent_control",
+   "value": "false",
+   "values": [
+    "false"
+   ],
+   "key_label": "Bien soumis à l'encadrement des loyers",
+   "value_label": "Non",
+   "generic": false
+  },
+  {
+   "key": "is_import",
+   "value": "false",
+   "values": [
+    "false"
+   ],
+   "value_label": "false",
+   "generic": false
+  },
+  {
+   "key": "lease_type",
+   "value": "rent",
+   "values": [
+    "rent"
+   ],
+   "value_label": "rent",
+   "generic": false
+  },
+  {
+   "key": "rent_excluding_charges",
+   "value": "175",
+   "values": [
+    "175"
+   ],
+   "key_label": "Loyer mensuel (hors charges)",
+   "value_label": "175",
+   "generic": false
+  }
+ ],
+ "location": {
+  "country_id": "FR",
+  "region_id": "12",
+  "region_name": "Ile-de-France",
+  "department_id": "75",
+  "department_name": "Paris",
+  "city_label": "Paris 75015 Pasteur",
+  "city": "Paris",
+  "zipcode": "75015",
+  "district": "Pasteur",
+  "lat": 48.8408,
+  "lng": 2.31126,
+  "source": "address",
+  "provider": "here",
+  "type": "street",
+  "origin_type": "street",
+  "is_shape": false,
+  "feature": {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.31126,
+     48.8408
+    ]
+   },
+   "properties": null
+  }
+ },
+ "owner": {
+  "store_id": "90576784",
+  "user_id": "42a14718-6bcb-4b42-946b-0c0e4c5f2bad",
+  "type": "private",
+  "name": "Aimap",
+  "no_salesmen": true,
+  "activity_sector": ""
+ },
+ "options": {
+  "has_option": false,
+  "booster": false,
+  "photosup": false,
+  "urgent": false,
+  "gallery": false,
+  "sub_toplist": false,
+  "continuous_top_ads": false,
+  "highlight": false
+ },
+ "has_phone": false,
+ "attributes_listing": [
+  {
+   "key": "furnished",
+   "value": "1",
+   "key_label": "Ce bien est :",
+   "value_label": "Meublé",
+   "value_label_reader": "Meublé",
+   "generic": false
+  }
+ ],
+ "attributes_adview_positive": [
+  {
+   "key": "bedrooms",
+   "value": "1",
+   "key_label": "Nombre de chambres",
+   "value_label": "1 chambre",
+   "value_label_reader": "1 chambre",
+   "generic": false
+  }
+ ],
+ "similar": null,
+ "counters": {}
+}

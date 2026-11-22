@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "rent: apply from your browser",
+  "short_name": "rent",
+  "version": "0.2.6",
+  "description": "Sends the rental applications you approve in rent from your own browser, with your own platform logins. You solve captchas; it does the rest.",
+  "permissions": ["storage", "alarms", "tabs", "scripting", "activeTab", "notifications", "cookies"],
+  "host_permissions": [
+    "*://*.leboncoin.fr/*",
+    "*://*.pap.fr/*",
+    "*://*.lacartedescolocs.fr/*",
+    "*://*.lokaviz.fr/*",
+    "*://*.lescrous.fr/*",
+    "*://*.etudiant.gouv.fr/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["common.js", "background.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.leboncoin.fr/*",
+        "*://*.pap.fr/*",
+        "*://*.lacartedescolocs.fr/*",
+        "*://*.lokaviz.fr/*",
+        "*://*.lescrous.fr/*",
+        "*://*.etudiant.gouv.fr/*"
+      ],
+      "js": ["common.js", "content/platform.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["http://localhost/*", "http://127.0.0.1/*"],
+      "js": ["common.js", "content/bridge.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "rent",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "browser_specific_settings": {
+    "gecko": { "id": "rent-apply@rent.local", "strict_min_version": "128.0" }
+  }
+}

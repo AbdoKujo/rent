@@ -1,0 +1,54 @@
+# secrets & personal data
+.env
+.env.*
+!.env.example
+backend/data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.enc
+secret.key
+*.pem
+*.key
+leboncoin_device.json
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# node
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# extension packages
+web-ext-artifacts/
+rent-extension.zip
+*.xpi
+
+# logs
+*.log
+
+# editors, OS, local tool settings
+.vscode/
+.idea/
+.claude/settings.local.json
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# living documents (local only)
+persona.md
+CLAUDE.md
+regle.md
+regle_production.md
+historique.md

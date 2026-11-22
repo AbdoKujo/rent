@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>rent</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <span class="mark">r</span>
+    <div><b>rent</b><div class="sub">applies from this browser</div></div>
+    <span class="grow"></span>
+    <span id="state" class="pill">…</span>
+  </header>
+
+  <section id="pair" hidden>
+    <p class="muted">In rent, open <b>Settings → Browser extension</b> and click <b>Get a pairing code</b>. If that tab is open, the fields below fill themselves.</p>
+    <label>rent address<input id="server" placeholder="https://rent.example.com" autocomplete="url" /></label>
+    <label>Pairing code<input id="code" placeholder="ABCD-EFGH" autocomplete="off" maxlength="12" /></label>
+    <button id="pairBtn" class="primary">Connect this browser</button>
+    <p id="pairErr" class="err" hidden></p>
+  </section>
+
+  <section id="main" hidden>
+    <div class="row small"><span class="muted grow" id="who"></span><button id="unpair" class="link">Disconnect</button></div>
+    <p id="err" class="err" hidden></p>
+    <div id="allow" hidden>
+      <p class="err">The extension isn't allowed on the rental sites, so it can't send anything.</p>
+      <button id="allowBtn" class="primary">Allow on the rental sites</button>
+    </div>
+    <div id="running"></div>
+
+    <h3>Platform logins</h3>
+    <p class="muted small">You stay logged in normally in this browser; rent only checks that you are, and tells you when you're not.</p>
+    <ul id="platforms" class="plist"></ul>
+    <div class="row"><button id="check">Check logins now</button><button id="poll">Look for jobs now</button></div>
+
+    <details>
+      <summary>Save a login for automatic re-login (optional)</summary>
+      <p class="muted small">Stored only in this browser (never sent to the rent server). Used when a platform logs you out, to log you back in before sending. Crous and Lokaviz share your MesServices.etudiant account.</p>
+      <label>Platform<select id="cpf"></select></label>
+      <label>E-mail / login<input id="cuser" autocomplete="username" /></label>
+      <label>Password<input id="cpass" type="password" autocomplete="current-password" /></label>
+      <div class="row"><button id="csave" class="primary">Save</button><button id="cdel" class="link">Remove saved login</button></div>
+    </details>
+  </section>
+
+  <script src="common.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

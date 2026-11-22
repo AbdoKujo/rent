@@ -1,0 +1,68 @@
+# Hosted rent: PostgreSQL + API (serves the dashboard) + worker (crawlers, alerts, AI).
+#
+#   cp .env.example .env     # set SECRET_KEY, POSTGRES_PASSWORD, RENT_APP_URL
+#   docker compose up -d --build
+#   docker compose --profile https up -d      # + automatic HTTPS with Caddy (set DOMAIN)
+#
+# The first account you register becomes the admin.
+
+x-app: &app
+  build: .
+  image: rent:latest
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+psycopg://rent:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/rent
+    RENT_MODE: hosted
+    RENT_RUN_WORKER: "false"
+    RENT_TRUST_PROXY: "true"
+  volumes:
+    - data:/data
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: rent
+      POSTGRES_USER: rent
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rent -d rent"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    <<: *app
+    depends_on:
+      db: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:8000:8000"   # only reachable from this machine; the internet goes through Caddy
+
+  worker:
+    <<: *app
+    command: ["uv", "run", "--no-sync", "rent", "worker"]
+    healthcheck: { disable: true }
+    depends_on:
+      api: { condition: service_healthy }   # the API creates/migrates the tables first
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [api]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  data:
+  caddy_data:

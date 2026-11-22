@@ -1,0 +1,516 @@
+{
+ "list_id": 3305985473,
+ "first_publication_date": "2026-11-09 23:32:13",
+ "expiration_date": "2027-01-08 23:32:13",
+ "index_date": "2026-11-09 23:32:13",
+ "status": "active",
+ "category_id": "10",
+ "category_name": "Locations",
+ "subject": "Location Studio Paris 15",
+ "body": "Rue Fondary. Métro Émile Zola. Studio meublé au 1er étage sur cour. Dans immeuble ancien bien entretenu avec concierge, digicode. Meublé avec un canapé lit, armoire, commode, table, chaise, un bloc cuisine avec plaques électriques et frigidaire, un wc, une douche.\nLibre au 31/11/2026.\nLe loyer mensuel est de 795 € (charges comprises) - dossier sérieux et un garant.",
+ "brand": "leboncoin",
+ "ad_type": "offer",
+ "url": "https://www.leboncoin.fr/ad/locations/3305985473",
+ "price": [
+  795
+ ],
+ "price_cents": 79500,
+ "images": {
+  "thumb_url": "https://img.leboncoin.fr/api/v1/lbcpb1/images/25/d9/0d/25d90df7c9a0ac79572919b0df3bd649778576ef.jpg?rule=ad-thumb",
+  "small_url": "https://img.leboncoin.fr/api/v1/lbcpb1/images/25/d9/0d/25d90df7c9a0ac79572919b0df3bd649778576ef.jpg?rule=ad-small",
+  "nb_images": 3,
+  "urls": [
+   "https://img.leboncoin.fr/api/v1/lbcpb1/images/25/d9/0d/25d90df7c9a0ac79572919b0df3bd649778576ef.jpg?rule=ad-image",
+   "https://img.leboncoin.fr/api/v1/lbcpb1/images/84/bc/af/84bcaf4ab05bf87e85d45f48bc1f39ea6e64d83e.jpg?rule=ad-image",
+   "https://img.leboncoin.fr/api/v1/lbcpb1/images/cf/1d/3b/cf1d3b0e0b701f9cd5792c13114dfdc49d7b19eb.jpg?rule=ad-image"
+  ],
+  "urls_thumb": [
+   "https://img.leboncoin.fr/api/v1/lbcpb1/images/25/d9/0d/25d90df7c9a0ac79572919b0df3bd649778576ef.jpg?rule=ad-thumb",
+   "https://img.leboncoin.fr/api/v1/lbcpb1/images/84/bc/af/84bcaf4ab05bf87e85d45f48bc1f39ea6e64d83e.jpg?rule=ad-thumb",
+   "https://img.leboncoin.fr/api/v1/lbcpb1/images/cf/1d/3b/cf1d3b0e0b701f9cd5792c13114dfdc49d7b19eb.jpg?rule=ad-thumb"
+  ],
+  "urls_large": [
+   "https://img.leboncoin.fr/api/v1/lbcpb1/images/25/d9/0d/25d90df7c9a0ac79572919b0df3bd649778576ef.jpg?rule=ad-large",
+   "https://img.leboncoin.fr/api/v1/lbcpb1/images/84/bc/af/84bcaf4ab05bf87e85d45f48bc1f39ea6e64d83e.jpg?rule=ad-large",
+   "https://img.leboncoin.fr/api/v1/lbcpb1/images/cf/1d/3b/cf1d3b0e0b701f9cd5792c13114dfdc49d7b19eb.jpg?rule=ad-large"
+  ],
+  "classifications": [
+   {
+    "url": "https://img.leboncoin.fr/api/v1/lbcpb1/images/25/d9/0d/25d90df7c9a0ac79572919b0df3bd649778576ef.jpg?rule=ad-image",
+    "is_plan": false
+   },
+   {
+    "url": "https://img.leboncoin.fr/api/v1/lbcpb1/images/84/bc/af/84bcaf4ab05bf87e85d45f48bc1f39ea6e64d83e.jpg?rule=ad-image",
+    "is_plan": false
+   },
+   {
+    "url": "https://img.leboncoin.fr/api/v1/lbcpb1/images/cf/1d/3b/cf1d3b0e0b701f9cd5792c13114dfdc49d7b19eb.jpg?rule=ad-image",
+    "is_plan": false
+   }
+  ]
+ },
+ "attributes": [
+  {
+   "key": "rating_score",
+   "value": "1",
+   "values": [
+    "1"
+   ],
+   "value_label": "1",
+   "generic": false
+  },
+  {
+   "key": "rating_count",
+   "value": "1",
+   "values": [
+    "1"
+   ],
+   "value_label": "1",
+   "generic": false
+  },
+  {
+   "key": "profile_picture_url",
+   "value": "https://img.leboncoin.fr/api/v1/tenants/9a6387a1-6259-4f2c-a887-7e67f23dd4cb/domains/20bda58f-d650-462e-a72a-a5a7ecf2bf88/buckets/21d2b0bc-e54c-4b64-a30b-89127b18b785/images/profile/pictures/ca8e0d8e-850e-5ee6-a790-eb8181070417?rule=pp-small",
+   "values": [
+    "https://img.leboncoin.fr/api/v1/tenants/9a6387a1-6259-4f2c-a887-7e67f23dd4cb/domains/20bda58f-d650-462e-a72a-a5a7ecf2bf88/buckets/21d2b0bc-e54c-4b64-a30b-89127b18b785/images/profile/pictures/ca8e0d8e-850e-5ee6-a790-eb8181070417?rule=pp-small"
+   ],
+   "value_label": "https://img.leboncoin.fr/api/v1/tenants/9a6387a1-6259-4f2c-a887-7e67f23dd4cb/domains/20bda58f-d650-462e-a72a-a5a7ecf2bf88/buckets/21d2b0bc-e54c-4b64-a30b-89127b18b785/images/profile/pictures/ca8e0d8e-850e-5ee6-a790-eb8181070417?rule=pp-small",
+   "generic": false
+  },
+  {
+   "key": "real_estate_type",
+   "value": "2",
+   "values": [
+    "2"
+   ],
+   "key_label": "Type de bien",
+   "value_label": "Appartement",
+   "generic": true
+  },
+  {
+   "key": "furnished",
+   "value": "1",
+   "values": [
+    "1"
+   ],
+   "key_label": "Ce bien est :",
+   "value_label": "Meublé",
+   "generic": true
+  },
+  {
+   "key": "square",
+   "value": "17",
+   "values": [
+    "17"
+   ],
+   "key_label": "Surface habitable",
+   "value_label": "17 m²",
+   "value_label_reader": "17 Mètres carrés",
+   "generic": true
+  },
+  {
+   "key": "rooms",
+   "value": "1",
+   "values": [
+    "1"
+   ],
+   "key_label": "Nombre de pièces",
+   "value_label": "1",
+   "generic": true
+  },
+  {
+   "key": "bedrooms",
+   "value": "1",
+   "values": [
+    "1"
+   ],
+   "key_label": "Nombre de chambres",
+   "value_label": "1 ch.",
+   "generic": true
+  },
+  {
+   "key": "nb_bathrooms",
+   "value": "1",
+   "values": [
+    "1"
+   ],
+   "key_label": "Nombre de salles de bain",
+   "value_label": "1",
+   "generic": true
+  },
+  {
+   "key": "energy_rate",
+   "value": "e",
+   "values": [
+    "e"
+   ],
+   "key_label": "Classe énergie",
+   "value_label": "E",
+   "generic": true
+  },
+  {
+   "key": "ges",
+   "value": "d",
+   "values": [
+    "d"
+   ],
+   "key_label": "GES",
+   "value_label": "D",
+   "generic": true
+  },
+  {
+   "key": "specificities",
+   "value": "",
+   "values": [
+    "caretaker",
+    "equipped_kitchen"
+   ],
+   "key_label": "Caractéristiques",
+   "value_label": "Gardien, Cuisine équipée",
+   "value_label_reader": ", ",
+   "values_label": [
+    "Gardien",
+    "Cuisine équipée"
+   ],
+   "values_label_reader": [
+    "",
+    ""
+   ],
+   "generic": true
+  },
+  {
+   "key": "heating_type",
+   "value": "communal",
+   "values": [
+    "communal"
+   ],
+   "key_label": "Type de chauffage",
+   "value_label": "Collectif",
+   "generic": true
+  },
+  {
+   "key": "heating_mode",
+   "value": "gas",
+   "values": [
+    "gas"
+   ],
+   "key_label": "Mode de chauffage",
+   "value_label": "Gaz",
+   "generic": true
+  },
+  {
+   "key": "floor_number",
+   "value": "1",
+   "values": [
+    "1"
+   ],
+   "key_label": "Étage de votre bien",
+   "value_label": "1",
+   "generic": true
+  },
+  {
+   "key": "nb_floors_building",
+   "value": "6",
+   "values": [
+    "6"
+   ],
+   "key_label": "Nombre d’étages dans l’immeuble",
+   "value_label": "6",
+   "generic": true
+  },
+  {
+   "key": "floor_property",
+   "value": "",
+   "values": [
+    "upper_floor"
+   ],
+   "key_label": "Étage de l'appartement",
+   "values_label": [
+    "Pas de rez-de-chaussée"
+   ],
+   "generic": false
+  },
+  {
+   "key": "elevator",
+   "value": "1",
+   "values": [
+    "1"
+   ],
+   "key_label": "Ascenseur",
+   "value_label": "Oui",
+   "generic": true
+  },
+  {
+   "key": "building_year",
+   "value": "1920",
+   "values": [
+    "1920"
+   ],
+   "key_label": "Année de construction",
+   "value_label": "1920",
+   "generic": true
+  },
+  {
+   "key": "available_date",
+   "value": "12/2029",
+   "values": [
+    "12/2029"
+   ],
+   "key_label": "Disponible à partir de",
+   "value_label": "12/2029",
+   "generic": true
+  },
+  {
+   "key": "monthly_charges",
+   "value": "80",
+   "values": [
+    "80"
+   ],
+   "key_label": "Charges locatives",
+   "value_label": "80 €",
+   "value_label_reader": "80 Euro",
+   "generic": false
+  },
+  {
+   "key": "security_deposit",
+   "value": "1430",
+   "values": [
+    "1430"
+   ],
+   "key_label": "Dépôt de garantie",
+   "value_label": "1430 €",
+   "value_label_reader": "1430 Euro",
+   "generic": false
+  },
+  {
+   "key": "charges_included",
+   "value": "1",
+   "values": [
+    "1"
+   ],
+   "key_label": "Charges incluses",
+   "value_label": "Oui",
+   "generic": true
+  },
+  {
+   "key": "real_estate_charges_details",
+   "value": "",
+   "values": [
+    "cold_water",
+    "heating",
+    "common_areas_maintenance"
+   ],
+   "key_label": "Détail des charges",
+   "value_label": "Eau froide, Chauffage, Entretien des parties communes",
+   "values_label": [
+    "Eau froide",
+    "Chauffage",
+    "Entretien des parties communes"
+   ],
+   "generic": false
+  },
+  {
+   "key": "district_id",
+   "value": "3000133",
+   "values": [
+    "3000133"
+   ],
+   "value_label": "3000133",
+   "generic": false
+  },
+  {
+   "key": "district_visibility",
+   "value": "true",
+   "values": [
+    "true"
+   ],
+   "value_label": "true",
+   "generic": false
+  },
+  {
+   "key": "district_type_id",
+   "value": "9",
+   "values": [
+    "9"
+   ],
+   "value_label": "9",
+   "generic": false
+  },
+  {
+   "key": "district_resolution_type",
+   "value": "integration",
+   "values": [
+    "integration"
+   ],
+   "value_label": "integration",
+   "generic": false
+  },
+  {
+   "key": "is_public_rent_control",
+   "value": "true",
+   "values": [
+    "true"
+   ],
+   "key_label": "Bien soumis à l'encadrement des loyers",
+   "value_label": "Oui",
+   "generic": false
+  },
+  {
+   "key": "rent_control_inflated_price",
+   "value": "43",
+   "values": [
+    "43"
+   ],
+   "key_label": "Loyer de référence majoré",
+   "value_label": "43 €",
+   "generic": false
+  },
+  {
+   "key": "rent_supplement",
+   "value": "672",
+   "values": [
+    "672"
+   ],
+   "key_label": "Complément de loyer",
+   "value_label": "672 €",
+   "generic": false
+  },
+  {
+   "key": "street_view_url",
+   "value": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.846630,2.297380",
+   "values": [
+    "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.846630,2.297380"
+   ],
+   "value_label": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.846630,2.297380",
+   "generic": false
+  },
+  {
+   "key": "is_import",
+   "value": "false",
+   "values": [
+    "false"
+   ],
+   "value_label": "false",
+   "generic": false
+  },
+  {
+   "key": "lease_type",
+   "value": "rent",
+   "values": [
+    "rent"
+   ],
+   "value_label": "rent",
+   "generic": false
+  },
+  {
+   "key": "rent_excluding_charges",
+   "value": "715",
+   "values": [
+    "715"
+   ],
+   "key_label": "Loyer mensuel (hors charges)",
+   "value_label": "715",
+   "generic": false
+  },
+  {
+   "key": "floor_display",
+   "value": "Étage 1/6",
+   "value_label": "Étage 1/6",
+   "value_label_reader": "Étage 1 sur 6",
+   "generic": false
+  }
+ ],
+ "location": {
+  "country_id": "FR",
+  "region_id": "12",
+  "region_name": "Ile-de-France",
+  "department_id": "75",
+  "department_name": "Paris",
+  "city_label": "Paris 75015 La Motte-Picquet",
+  "city": "Paris",
+  "zipcode": "75015",
+  "district": "La Motte-Picquet",
+  "lat": 48.84663,
+  "lng": 2.29738,
+  "source": "address",
+  "provider": "here",
+  "type": "streetNumber",
+  "origin_type": "streetNumber",
+  "is_shape": false,
+  "feature": {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.29738,
+     48.84663
+    ]
+   },
+   "properties": null
+  }
+ },
+ "owner": {
+  "store_id": "39143125",
+  "user_id": "e32a5da0-47c5-4c74-9a1d-af1839a8b54e",
+  "type": "private",
+  "name": "Sabine78",
+  "no_salesmen": true,
+  "activity_sector": ""
+ },
+ "options": {
+  "has_option": false,
+  "booster": false,
+  "photosup": false,
+  "urgent": false,
+  "gallery": false,
+  "sub_toplist": false,
+  "continuous_top_ads": false,
+  "highlight": false
+ },
+ "has_phone": false,
+ "attributes_listing": [
+  {
+   "key": "furnished",
+   "value": "1",
+   "key_label": "Ce bien est :",
+   "value_label": "Meublé",
+   "value_label_reader": "Meublé",
+   "generic": false
+  }
+ ],
+ "attributes_adview_positive": [
+  {
+   "key": "floor_display",
+   "value": "Étage 1/6",
+   "value_label": "Étage 1/6",
+   "value_label_reader": "Étage 1 sur 6",
+   "generic": false
+  },
+  {
+   "key": "elevator",
+   "value": "1",
+   "key_label": "Ascenseur",
+   "value_label": "Ascenseur",
+   "value_label_reader": "Ascenseur",
+   "generic": false
+  },
+  {
+   "key": "bedrooms",
+   "value": "1",
+   "key_label": "Nombre de chambres",
+   "value_label": "1 chambre",
+   "value_label_reader": "1 chambre",
+   "generic": false
+  },
+  {
+   "key": "nb_bathrooms",
+   "value": "1",
+   "key_label": "Nombre de salles de bain",
+   "value_label": "1 salle de bain",
+   "value_label_reader": "1 salle de bain",
+   "generic": false
+  }
+ ],
+ "similar": null,
+ "counters": {}
+}

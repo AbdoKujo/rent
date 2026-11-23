@@ -6,10 +6,10 @@
 
 | Sujet | État | Qui |
 |---|---|---|
-| Édition navigateur (tout dans le navigateur, sans serveur) | **commencée le 23/11** sur `browser-edition` (dossier `C:\Workspace\rent-browser`) : moteur TypeScript, 5 connecteurs portés (identiques au Python sur les pages enregistrées), preuve qui lit les 5 plateformes depuis Chromium | **l'utilisateur** : faire tourner la preuve une journée dans son Firefox (`proof/README.md`), puis donner l'export |
+| Édition navigateur (tout dans le navigateur, sans serveur) | **commencée le 23/11** sur `browser-edition` (dossier `C:\Workspace\rent-browser`) : moteur TypeScript, 5 connecteurs portés (identiques au Python sur les pages enregistrées), preuve qui lit les 5 plateformes depuis Chromium et Firefox 160 | **l'utilisateur** : faire tourner la preuve une journée dans son Firefox (`proof/README.md`), puis donner l'export |
 | Q11 : Saint-Denis jamais cherché sur PAP | trouvé le 23/11 (PAP le nomme « Saint-Denis (93) ») ; pas corrigé | **l'utilisateur** : dire s'il faut corriger `main` (redémarrage du backend) |
 | Appli mobile (Android + iPhone) | **commencée le 23/11** sur `mobile-edition` (dossier `C:\Workspace\rent-mobile`) : appli Capacitor, premier écran = un passage du moteur sur le téléphone ; outils Android installés sur ce PC | **l'utilisateur** : dire quel téléphone il a pour l'essayer (Android : installer l'APK) ; Q12, Q13 |
-| Documents vivants suivis par git | **fait le 23/11** : retirés du `.gitignore`, commit sur `main` (local) | **l'utilisateur** : dire s'il faut pousser `main` et la branche |
+| Documents vivants suivis par git | **fait le 23/11** : retirés du `.gitignore`, commit sur `main` (local) ; arrivés sur GitHub avec les deux branches | **l'utilisateur** : dire s'il faut pousser `main` |
 | Annonces ratées / sources rouges / « database is locked » | **codé le 21/11** (surveillance, `regle.md` §3) ; backend **redémarré** ; vérifié en réel : hors ligne repris en 1 min, PAP + communes, 1 requête par refus | rien à recharger (pas d'extension modifiée) |
 | PC en veille après 2 h, même sur secteur | cause n°1 des annonces ratées (rien ne tourne pendant la veille) | **l'utilisateur** : « Mettre en veille après : Jamais » sur secteur, capot ouvert (ou héberger) |
 | Leboncoin refusé par DataDome (21/11, 20:11 → 23:10) | **réglé le 21/11** : rent = l'appli iPhone, sans cookie renvoyé ; 3 passages de suite OK toutes les 3 min | rien ; si un refus revient malgré tout : repasser à 5 min dans Sources |
@@ -32,13 +32,29 @@
 | Clé PRIM (trajets réels, bus de nuit) | pas de clé : les transports sont des estimations à vol d'oiseau (ignorent les lignes directes) ; positions réparées le 18/11 | **l'utilisateur** : créer une clé gratuite sur prim.iledefrance-mobilites.fr, la coller dans Settings |
 | Lieu « centre paris » | réglé sur « après le dernier métro », 4 fois par semaine : compté en bus de nuit | l'utilisateur : vérifier que c'est voulu (sinon « soirée ») |
 | Les 2 recherches sont en Auto sur 5 plateformes, 100/jour, anti-arnaque désactivé | signalé le 12/11 ; depuis le 13/11 elles n'envoient plus sous 60, ni les sous-locations, ni ce qui est « à vérifier » | l'utilisateur |
-| Dépôt GitHub | **créé le 22/11** : `AbdoKujo/rent`, privé, branche `main` ; 23/11 : 2e commit (documents vivants) et branche `browser-edition`, locaux | voir ci-dessus |
+| Dépôt GitHub | **créé le 22/11** : `AbdoKujo/rent`, privé ; **23/11 : `browser-edition` et `mobile-edition` poussées** ; `main` sur GitHub = le commit du 22/11 (le 2e commit, documents vivants, est local, mais présent dans l'historique des deux branches) | **l'utilisateur** : dire s'il faut pousser `main` |
+| Trois dossiers, un par branche | `C:\Workspace\rent` = `main` (le vrai rent), `rent-browser` = `browser-edition`, `rent-mobile` = `mobile-edition` (worktrees git d'un même dépôt) | rien |
 | Production (extension publiée, mise en ligne, PostgreSQL…) | mis de côté (`regle_production.md`) | plus tard |
 | Appli mobile, édition open source, bot Telegram | versions futures décidées, non commencées ; mobile : alertes ntfy d'abord, appli native plus tard sur le même moteur (23/11) | plus tard |
 
 ---
 
 ## 23/11/2026
+
+### Pousser les deux branches, trois dossiers, tester l'édition navigateur
+- **Demande** : « push the new two brunch in github », garder trois dossiers de rent en local pour tester facilement,
+  et « tell me how can I test the browser edition ».
+- **Fait** : les trois dossiers existaient déjà (worktrees : `rent` = `main`, `rent-browser`, `rent-mobile`) ; règle de
+  travail notée dans `persona.md` (ne jamais changer de branche dans un dossier ; Python des autres branches = le `.venv`
+  de `rent`). Preuve essayée dans le vrai Firefox du PC (160.0.1, module temporaire, profil neuf jeté ensuite) : les 5
+  plateformes répondent (Crous 0, Lokaviz 6, PAP 150, La Carte des Colocs 172, Leboncoin 140 au premier passage), 29
+  requêtes à 200, aucun refus, Lokaviz et Leboncoin par l'onglet du site. `proof/README.md` : commande du plan corrigée
+  (elle pointait vers un script du bloc-notes de Claude) et chemins vers le `.venv` de `rent`. Documents committés sur
+  les deux branches, puis `browser-edition` et `mobile-edition` poussées sur GitHub.
+- **État** : `main` non poussé (1 commit d'avance, local) ; ses documents vivants modifiés, non committés.
+- **Tests** : moteur 8/8, `tsc` OK, `web-ext lint` 0 erreur ; Firefox : un passage, chiffres selon le journal de la
+  preuve, pas comparés aux sites cette fois (la comparaison du 23/11 dans Chromium reste valable).
+- **Règles** : §1 (la preuve dans Firefox).
 
 ### Appli mobile : la branche et le premier écran
 - **Demande** : « start other brunch of mobile version » ; une version qui marche sur Android et iPhone ; installer les
@@ -48,7 +64,7 @@
   l'utilisateur, sans droits administrateur ; `mobile/` : appli Capacitor 8.6 (Vite + TypeScript), projets `android/` et
   `ios/`, `src/env.ts` (le moteur sur un téléphone : requêtes natives, cookies partagés, stockage Preferences),
   `src/main.ts` (un passage du moteur à la demande, résultats par plateforme et par requête, lecture seule).
-- **État** : voir la ligne « Appli mobile » ci-dessus ; commit local sur `mobile-edition`, rien de poussé.
+- **État** : voir la ligne « Appli mobile » ci-dessus ; commit sur `mobile-edition`, poussé le 23/11.
 - **Règles** : §1 (appli mobile, le moteur ne change que sur `browser-edition`), §10 (Q12, Q13), §11.
 
 ### Édition navigateur : le moteur et la preuve

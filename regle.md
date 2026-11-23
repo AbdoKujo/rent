@@ -69,6 +69,9 @@
   rent Python (Crous 0, Lokaviz 6, PAP 13, La Carte des Colocs 148, Leboncoin 70) ; comparé au site de chaque
   plateforme : PAP et Lokaviz identiques (PAP fait tourner 3 cartes de sa page 1 à chaque visite), La Carte des Colocs
   identique sur la fenêtre lue ; Leboncoin pas comparable dans un navigateur automatisé (son site y affiche un captcha).
+  Aussi dans **Firefox 160** le 23/11 (module temporaire, profil neuf, un passage) : les 5 répondent, 29 requêtes toutes
+  à 200, aucun refus ; Lokaviz et Leboncoin depuis l'onglet du site, comme dans Chromium (selon le journal de la preuve,
+  pas encore comparé aux sites).
   **[à faire, l'utilisateur]** : une journée dans son Firefox (`proof/README.md`), puis l'export comparé aux sites.
 - **[codé] 23/11** Une requête part **du fond de l'extension**, ou **d'un onglet du site** quand le site l'exige :
 
@@ -570,3 +573,4 @@ sur secteur : 16:38 → 20:08, puis 21:28 → 22:45) ; les sources rouges au ré
 | 23/11 | « lets do webapp and the mobile app for later, go ahead and start » : moteur dans l'extension, preuve d'abord ; mobile plus tard (Q10 tranchée) | §1 |
 | 23/11 | Preuve mesurée dans Chromium : les 5 plateformes répondent au navigateur ; Lokaviz et Leboncoin depuis un onglet du site, les autres depuis le fond ; un site qui refuse le fond passe en onglet tout seul (choix de Claude, à revoir si besoin) | §1 |
 | 23/11 | « start other brunch of mobile version », « could work for both » : appli Capacitor Android + iPhone, branche `mobile-edition` depuis `browser-edition` ; outils Android installés sur ce PC (accepté) ; Q12, Q13 ouvertes | §1, §10 |
+| 23/11 | Pousser `browser-edition` et `mobile-edition` sur GitHub (`main` reste local) ; un dossier par branche (`rent`, `rent-browser`, `rent-mobile`) | §1 |

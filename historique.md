@@ -8,6 +8,7 @@
 |---|---|---|
 | Édition navigateur (tout dans le navigateur, sans serveur) | **commencée le 23/11** sur `browser-edition` (dossier `C:\Workspace\rent-browser`) : moteur TypeScript, 5 connecteurs portés (identiques au Python sur les pages enregistrées), preuve qui lit les 5 plateformes depuis Chromium | **l'utilisateur** : faire tourner la preuve une journée dans son Firefox (`proof/README.md`), puis donner l'export |
 | Q11 : Saint-Denis jamais cherché sur PAP | trouvé le 23/11 (PAP le nomme « Saint-Denis (93) ») ; pas corrigé | **l'utilisateur** : dire s'il faut corriger `main` (redémarrage du backend) |
+| Appli mobile (Android + iPhone) | **commencée le 23/11** sur `mobile-edition` (dossier `C:\Workspace\rent-mobile`) : appli Capacitor, premier écran = un passage du moteur sur le téléphone ; outils Android installés sur ce PC | **l'utilisateur** : dire quel téléphone il a pour l'essayer (Android : installer l'APK) ; Q12, Q13 |
 | Documents vivants suivis par git | **fait le 23/11** : retirés du `.gitignore`, commit sur `main` (local) | **l'utilisateur** : dire s'il faut pousser `main` et la branche |
 | Annonces ratées / sources rouges / « database is locked » | **codé le 21/11** (surveillance, `regle.md` §3) ; backend **redémarré** ; vérifié en réel : hors ligne repris en 1 min, PAP + communes, 1 requête par refus | rien à recharger (pas d'extension modifiée) |
 | PC en veille après 2 h, même sur secteur | cause n°1 des annonces ratées (rien ne tourne pendant la veille) | **l'utilisateur** : « Mettre en veille après : Jamais » sur secteur, capot ouvert (ou héberger) |
@@ -38,6 +39,17 @@
 ---
 
 ## 23/11/2026
+
+### Appli mobile : la branche et le premier écran
+- **Demande** : « start other brunch of mobile version » ; une version qui marche sur Android et iPhone ; installer les
+  outils Android sur ce PC : oui.
+- **Fait** : branche `mobile-edition` partie de `browser-edition` (dossier `C:\Workspace\rent-mobile`) ; JDK 21 (Microsoft
+  OpenJDK, zip vérifié) et SDK Android (plateforme 36, build-tools 36, platform-tools ; sans émulateur) dans le dossier de
+  l'utilisateur, sans droits administrateur ; `mobile/` : appli Capacitor 8.6 (Vite + TypeScript), projets `android/` et
+  `ios/`, `src/env.ts` (le moteur sur un téléphone : requêtes natives, cookies partagés, stockage Preferences),
+  `src/main.ts` (un passage du moteur à la demande, résultats par plateforme et par requête, lecture seule).
+- **État** : voir la ligne « Appli mobile » ci-dessus ; commit local sur `mobile-edition`, rien de poussé.
+- **Règles** : §1 (appli mobile, le moteur ne change que sur `browser-edition`), §10 (Q12, Q13), §11.
 
 ### Édition navigateur : le moteur et la preuve
 - **Demande** : « lets do webapp and the mobile app for later, go ahead and start ».

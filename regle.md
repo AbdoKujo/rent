@@ -51,6 +51,19 @@
   logique Python. **[codé] 23/11** : les 5 connecteurs (recherche), la profondeur de lecture, le passage de crawl.
 - **[décidé] 23/11** **Mobile plus tard** (Q10 tranchée : « lets do webapp and the mobile app for later ») : au départ le
   téléphone reçoit les alertes (ntfy) avec le lien de l'annonce ; plus tard une appli native qui réutilise le même moteur.
+- **[décidé] 23/11, plus tard dans la journée** **L'appli mobile commence** (« start other brunch of mobile version ») :
+  **une seule appli pour Android et iPhone** (« Mobile version that could work for both »). Choix techniques (Claude,
+  non contestés) : **Capacitor** (le même moteur TypeScript, plus tard le même dashboard React), branche
+  **`mobile-edition`** partie de `browser-edition` (dossier `C:\Workspace\rent-mobile`). Android se construit sur ce PC
+  (JDK 21 et SDK Android installés dans le dossier de l'utilisateur, accepté le 23/11) ; iPhone : le projet existe, sa
+  construction demande un Mac (ou un Mac dans le cloud) et un compte Apple développeur (99 $ par an).
+- **[proposé] 23/11** **Le moteur ne change que sur `browser-edition`** puis est fusionné dans `mobile-edition` (dans ce
+  sens seulement) : un correctif de plateforme ne s'écrit qu'une fois. `regle.md` et `historique.md` sont les mêmes sur
+  toutes les branches (copiés après chaque modification) ; `persona.md` décrit le code de sa branche.
+- **[codé] 23/11** **Premier écran de l'appli** (`mobile/`) : un passage du moteur à la demande, chaque plateforme une
+  fois, avec le vrai plan de crawl, en lecture seule ; requêtes **natives** (pile HTTP d'Android / iOS, pas de règle CORS),
+  cookies partagés avec les WebView de l'appli. Pas encore : la WebView cachée d'un site (l'équivalent mobile de
+  « l'onglet du site » pour Lokaviz et Leboncoin), le travail en arrière-plan, l'appairage avec le PC.
 - **[codé] 23/11** **La preuve** (`proof/`), en lecture seule : une petite extension lit les 5 plateformes avec le vrai
   plan de crawl, toutes les 10 min. Mesuré le 23/11 dans Chromium depuis ce PC : les 5 répondent, mêmes nombres que le
   rent Python (Crous 0, Lokaviz 6, PAP 13, La Carte des Colocs 148, Leboncoin 70) ; comparé au site de chaque
@@ -504,6 +517,16 @@ sur secteur : 16:38 → 20:08, puis 21:28 → 22:45) ; les sources rouges au ré
   demande plus. Vu depuis la boîte de recherche de PAP elle-même, le 23/11. *Recommandation* : accepter aussi
   « Nom (département) » quand le département est celui de la commune, et redemander les communes retenues « sans
   lieu ». Concerne le rent Python (`main`) et l'édition navigateur (même règle portée).
+- **Q12 [à trancher] 23/11** **Surveiller depuis le téléphone, en arrière-plan.** Android : une tâche système toutes les
+  15 min au mieux (WorkManager), ou un service de premier plan (une notification permanente « rent surveille »)
+  pour 5 à 10 min ; iPhone : c'est iOS qui décide quand l'appli peut travailler (souvent des heures d'écart), donc pas de
+  surveillance fiable. *Recommandation* : Android : le service de premier plan, seulement pendant les heures choisies
+  par l'utilisateur ; iPhone : l'appli lit les plateformes quand on l'ouvre, et la surveillance continue reste sur le
+  PC (édition navigateur) avec les alertes envoyées au téléphone.
+- **Q13 [à trancher] 23/11** **Le téléphone et le PC ensemble.** Sans serveur, chaque appareil a sa propre base : deux
+  moteurs qui s'ignorent, avec le risque d'envoyer deux fois au même logement. *Recommandation* : un seul appareil
+  envoie (celui où l'extension est appairée) ; l'autre surveille et alerte ; l'échange entre les deux plus tard (il
+  demande un petit relais).
 
 ## 11. Journal des décisions
 
@@ -546,3 +569,4 @@ sur secteur : 16:38 → 20:08, puis 21:28 → 22:45) ; les sources rouges au ré
 | 23/11 | Les documents vivants sont suivis par git (chaque branche a sa version) | persona |
 | 23/11 | « lets do webapp and the mobile app for later, go ahead and start » : moteur dans l'extension, preuve d'abord ; mobile plus tard (Q10 tranchée) | §1 |
 | 23/11 | Preuve mesurée dans Chromium : les 5 plateformes répondent au navigateur ; Lokaviz et Leboncoin depuis un onglet du site, les autres depuis le fond ; un site qui refuse le fond passe en onglet tout seul (choix de Claude, à revoir si besoin) | §1 |
+| 23/11 | « start other brunch of mobile version », « could work for both » : appli Capacitor Android + iPhone, branche `mobile-edition` depuis `browser-edition` ; outils Android installés sur ce PC (accepté) ; Q12, Q13 ouvertes | §1, §10 |

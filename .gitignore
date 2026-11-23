@@ -49,3 +49,13 @@ desktop.ini
 # browser edition: the proof's crawl plan is made from the user's own searches; built extension code
 proof/plan.json
 proof/extension/background.js
+
+# mobile edition: the crawl plan comes from the user own searches; builds and native build outputs
+mobile/plan.json
+mobile/dist/
+mobile/android/app/build/
+mobile/android/.gradle/
+mobile/android/build/
+mobile/android/local.properties
+mobile/ios/App/build/
+mobile/ios/App/Pods/

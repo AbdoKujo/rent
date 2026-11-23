@@ -130,8 +130,9 @@ sections touched). Keep it short; the detail lives in git and `regle.md`.
 
 Before starting any feature, **read the relevant sections of `regle.md`** and the "État en cours" of
 `historique.md`: the rules there win over assumptions. Note: `persona.md`, `CLAUDE.md`, `regle.md`,
-`regle_production.md` and `historique.md` are tracked in git since 23/11: each branch has its own version (on
-`browser-edition` they describe the browser edition), so update the copy of the branch you are working on.
+`regle_production.md` and `historique.md` are tracked in git since 23/11. `persona.md` describes the code of its own
+branch; `regle.md`, `regle_production.md` and `historique.md` are product-wide: after editing them in one worktree, copy
+them to the others (`C:\Workspace\rent` = main, `rent-browser` = browser-edition, `rent-mobile` = mobile-edition).
 
 ---
 
@@ -427,6 +428,18 @@ static on Vercel (`regle.md` §1). Being built; the Python edition above stays t
   `make_plan.py` (the real crawl plan from a COPY of `rent.db`, git-ignored `plan.json`), `run_proof.py`,
   `compare_sites.py`, `diag_cookies.py`, `diag_lbc.py`. Build: `cd engine; npm run build:proof`.
 
+### Mobile edition (this branch, `mobile-edition`, from `browser-edition`; worktree `C:\Workspace\rent-mobile`)
+One app for Android and iPhone (Capacitor 8.6, `regle.md` §1), on the same `engine/`. Engine changes are made on
+`browser-edition` and merged here, never the other way (`regle.md` §1).
+- `mobile/` (Vite + TS, `@capacitor/core|android|ios|preferences`, app id `local.rent.app`): `src/env.ts` (the engine's
+  `Env` on a phone: native requests `CapacitorHttp` with the WebView's user-agent, JSON bodies passed as objects, cookie
+  jar shared with the WebViews `CapacitorCookies`; store = `Preferences`; no `passChallenge` yet), `src/main.ts` (first
+  screen: one round of `crawlPlatform` per platform on demand, results kept in the store), `plan.json` (git-ignored, the
+  same plan as `proof/`), `android/` and `ios/` (native projects; iOS uses Swift Package Manager, built on a Mac only).
+- Not built yet: the site WebView plugin (Lokaviz, Leboncoin), background work (Q12), sending, the dashboard.
+- Tools on this PC (user folder, no admin): JDK `%LOCALAPPDATA%\rent-tools\jdk-21.0.13.1+2`, Android SDK
+  `%LOCALAPPDATA%\Android\Sdk` (platform 36, build-tools 36.0.0, platform-tools). No emulator.
+
 ### Frontend (`frontend/src`)
 - Pages: `Feed` (grid / split / map, filters in the URL), `Applications` (board; drawer with tabs **Application** and
   **Listing details**, live explanation while the browser works, catch stuck jobs), `Messages` (answered only, thread,
@@ -640,6 +653,9 @@ cd frontend; npx tsc --noEmit -p .                 # type-check
 npx web-ext lint --source-dir extension            # extension (Firefox rules)
 cd engine; npx vitest run; npx tsc --noEmit -p .   # browser edition: engine tests + type-check
 cd engine; npm run build:proof                     # proof extension -> proof/extension/background.js
+cd mobile; npm run sync                            # mobile: type-check, build, copy into android/ and ios/
+# mobile APK (PowerShell): $env:JAVA_HOME="$env:LOCALAPPDATA\rent-tools\jdk-21.0.13.1+2"; $env:ANDROID_HOME="$env:LOCALAPPDATA\Android\Sdk"
+cd mobile\android; .\gradlew.bat assembleDebug     # -> app\build\outputs\apk\debug\app-debug.apk
 ```
 Lint Python with `uvx ruff check rent tests --select F`. Docker: `docker compose -p renttest -f docker-compose.yml
 -f <override with ports 8001> up -d` to test the hosted stack, then `down -v`.
@@ -718,6 +734,8 @@ A task is **complete** when:
 | A site answers a tab but not the extension's background | Measure what the request carries (`webRequest.onSendHeaders` + `extraHeaders`, names only): Anubis' pass is a partitioned cookie, DataDome's is SameSite=Lax; neither leaves with a background request. Send it from a tab of the site (world MAIN), never fake the cookie |
 | `chrome.scripting.executeScript` "Value is unserializable" | `undefined` can't be an argument: pass `null` |
 | Leboncoin's own website shows a captcha in Playwright Chromium | The browser is automated (the page load is checked); the API request sent from that same tab still answers. Compare Leboncoin with its website from a real browser only |
+| `sdkmanager` "is deprecated" and installs nothing past platform-tools | Use the new Android CLI: `android.exe --no-metrics --sdk=<sdk> sdk install "platforms;android-36" "build-tools;36.0.0"` (in `cmdline-tools\latest\bin`); `--no-metrics`, or it reports usage to Google |
+| The mobile app "reads nothing" in a desktop browser (`npm run dev`) | Native requests exist only in the app: the platforms block a web page (CORS). Test on a phone, or an emulator |
 
 ---
 

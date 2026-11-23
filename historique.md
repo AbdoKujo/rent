@@ -6,7 +6,8 @@
 
 | Sujet | État | Qui |
 |---|---|---|
-| Édition navigateur (tout dans le navigateur, sans serveur) | **décidé le 23/11** (`regle.md` §1) : dashboard sur Vercel, pas d'e-mail, branche `browser-edition` ; proposé : moteur dans l'extension, preuve d'un jour ; mobile : Q10 | **l'utilisateur** : valider la preuve d'un jour (les 5 plateformes lues depuis l'extension) |
+| Édition navigateur (tout dans le navigateur, sans serveur) | **commencée le 23/11** sur `browser-edition` (dossier `C:\Workspace\rent-browser`) : moteur TypeScript, 5 connecteurs portés (identiques au Python sur les pages enregistrées), preuve qui lit les 5 plateformes depuis Chromium | **l'utilisateur** : faire tourner la preuve une journée dans son Firefox (`proof/README.md`), puis donner l'export |
+| Q11 : Saint-Denis jamais cherché sur PAP | trouvé le 23/11 (PAP le nomme « Saint-Denis (93) ») ; pas corrigé | **l'utilisateur** : dire s'il faut corriger `main` (redémarrage du backend) |
 | Documents vivants suivis par git | **fait le 23/11** : retirés du `.gitignore`, commit sur `main` (local) | **l'utilisateur** : dire s'il faut pousser `main` et la branche |
 | Annonces ratées / sources rouges / « database is locked » | **codé le 21/11** (surveillance, `regle.md` §3) ; backend **redémarré** ; vérifié en réel : hors ligne repris en 1 min, PAP + communes, 1 requête par refus | rien à recharger (pas d'extension modifiée) |
 | PC en veille après 2 h, même sur secteur | cause n°1 des annonces ratées (rien ne tourne pendant la veille) | **l'utilisateur** : « Mettre en veille après : Jamais » sur secteur, capot ouvert (ou héberger) |
@@ -32,11 +33,30 @@
 | Les 2 recherches sont en Auto sur 5 plateformes, 100/jour, anti-arnaque désactivé | signalé le 12/11 ; depuis le 13/11 elles n'envoient plus sous 60, ni les sous-locations, ni ce qui est « à vérifier » | l'utilisateur |
 | Dépôt GitHub | **créé le 22/11** : `AbdoKujo/rent`, privé, branche `main` ; 23/11 : 2e commit (documents vivants) et branche `browser-edition`, locaux | voir ci-dessus |
 | Production (extension publiée, mise en ligne, PostgreSQL…) | mis de côté (`regle_production.md`) | plus tard |
-| Appli mobile, édition open source, bot Telegram | versions futures décidées, non commencées | plus tard |
+| Appli mobile, édition open source, bot Telegram | versions futures décidées, non commencées ; mobile : alertes ntfy d'abord, appli native plus tard sur le même moteur (23/11) | plus tard |
 
 ---
 
 ## 23/11/2026
+
+### Édition navigateur : le moteur et la preuve
+- **Demande** : « lets do webapp and the mobile app for later, go ahead and start ».
+- **Fait** (branche `browser-edition`, dossier `C:\Workspace\rent-browser`, le rent de `main` n'est pas touché) :
+  - `engine/` : le moteur en TypeScript, sans API de navigateur (`Env` : requêtes, stockage, temps, onglets) ; les 5
+    connecteurs (Crous, Lokaviz, PAP, La Carte des Colocs, Leboncoin : recherche, profondeur de lecture, lieux PAP et
+    Leboncoin), l'analyse HTML sans DOM (`node-html-parser`, `textOf` = `get_text` de BeautifulSoup), `crawl.ts` (un
+    passage : connus, `caught_up`, répartition par code postal) ; 8 tests : chaque analyseur donne exactement ce que donne
+    le Python sur les pages enregistrées des plateformes (`test/expected`, écrit par `make_expected.py`).
+  - `proof/` : une extension en lecture seule qui lance le moteur toutes les 10 min avec le vrai plan de crawl
+    (`make_plan.py`, depuis une COPIE de `rent.db`), une page de résultats, les scripts Chromium (`run_proof.py`,
+    `compare_sites.py`, `diag_*.py`).
+  - Mesuré dans Chromium depuis ce PC : les 5 plateformes répondent, mêmes nombres que le rent Python ; Lokaviz et
+    Leboncoin seulement depuis un onglet de leur site (cookie Anubis partitionné, cookie DataDome SameSite=Lax), d'où la
+    règle « onglet du site » (`regle.md` §1) ; comparé aux sites de PAP, Lokaviz et La Carte des Colocs.
+  - Trouvé : Saint-Denis jamais cherché sur PAP (Q11).
+- **État** : commit local sur `browser-edition`, rien de poussé ; extension de preuve 0.1.3 (non publiée).
+- **Tests** : `engine` : 8 vitest, `tsc` propre ; `web-ext lint` : 0 erreur ; 3 passages réels dans Chromium.
+- **Règles** : §1, §10 (Q10 tranchée, Q11), §11.
 
 ### Édition navigateur (discussion) et documents vivants dans git
 - **Demande** : une autre branche pour que d'autres utilisent rent au moindre coût : dashboard hébergé (Vercel),

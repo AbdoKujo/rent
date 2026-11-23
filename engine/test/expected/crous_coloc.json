@@ -1,0 +1,315 @@
+[
+ {
+  "source": "crous",
+  "source_id": "106",
+  "url": "https://trouverunlogement.lescrous.fr/tools/48/accommodations/106",
+  "title": "T1 ROUVRAY 28M PMR — RESIDENCE DU ROUVRAY",
+  "description": "La résidence du Madrillet est située au cœur d’un environnement forestier, à dix minutes du centre-ville de Rouen et accessible par l’autoroute A13 depuis Paris, Caen et Le Havre et proche des transports en commun. A proximité des écoles du CESI et de l'ESIGELEC. Pour la sécurité des résidents, les entrées sont dotées d’un accès avec badge et interphone et un veilleur de nuit est présent. L’ensemble des logements propose gratuitement l’accès au wifi. Un parking et un local à vélos sont réservés aux résidents.",
+  "listing_type": "residence",
+  "price": 439.32,
+  "charges": null,
+  "charges_included": true,
+  "deposit": null,
+  "agency_fees": null,
+  "surface": 27.75,
+  "rooms": 1,
+  "bedrooms": 1,
+  "furnished": true,
+  "housemates": null,
+  "city": null,
+  "postal_code": "76800",
+  "address": "30, rue Julian GRIMAU 76800 SAINT ETIENNE DU ROUVRAY",
+  "lat": 49.387,
+  "lon": 1.084,
+  "available_from": null,
+  "available_to": null,
+  "published_at": null,
+  "owner_type": "crous",
+  "owner_name": "RESIDENCE DU ROUVRAY",
+  "phone": null,
+  "images": [
+   "https://trouverunlogement.lescrous.fr/medias/106/5cd9394e9c0a3-T1- 1.jpg",
+   "https://trouverunlogement.lescrous.fr/medias/106/5cd9394f22f72-T1-bis 2.jpg",
+   "https://trouverunlogement.lescrous.fr/medias/b977a825-5548-11e9-a02d-005056941f86/5cd58926ac327-EXT.jpg"
+  ],
+  "dpe": null,
+  "building_year": null,
+  "extra": {
+   "tool_id": 48,
+   "geo_type": "exact",
+   "occupation_modes": {
+    "alone": 439.32
+   },
+   "booking_fee": 70.0,
+   "high_demand": false,
+   "low_stock": false,
+   "available": true,
+   "pmr": true,
+   "equipments": [
+    "WC",
+    "Douche",
+    "Evier + plaque",
+    "Frigo"
+   ],
+   "transports": [
+    "Bus Ligne 27 \nArrêt : École Langevin"
+   ],
+   "region": "Normandie",
+   "special_conditions": null
+  }
+ },
+ {
+  "source": "crous",
+  "source_id": "522",
+  "url": "https://trouverunlogement.lescrous.fr/tools/48/accommodations/522",
+  "title": "T1BIS — LE VELUM",
+  "description": "La résidence universitaire Le Vélum est située à mi-chemin entre le centre ville et le lycée Charles DESPIAU.\n\n\n Logement bénéficiant de l’APL (APL : aide personnalisée au logement)",
+  "listing_type": "residence",
+  "price": 246.61,
+  "charges": null,
+  "charges_included": true,
+  "deposit": null,
+  "agency_fees": null,
+  "surface": 29.0,
+  "rooms": 3,
+  "bedrooms": 2,
+  "furnished": true,
+  "housemates": null,
+  "city": null,
+  "postal_code": "40000",
+  "address": "Avenue du Commandant CLERE 40000 MONT-DE-MARSAN",
+  "lat": 43.884,
+  "lon": -0.497,
+  "available_from": null,
+  "available_to": null,
+  "published_at": null,
+  "owner_type": "crous",
+  "owner_name": "LE VELUM",
+  "phone": null,
+  "images": [
+   "https://trouverunlogement.lescrous.fr/medias/522/648ad830c946b-IMG_20230614_153530_1.jpg",
+   "https://trouverunlogement.lescrous.fr/medias/522/648add59c6b9b-IMG_20230614_153934.jpg",
+   "https://trouverunlogement.lescrous.fr/medias/522/648adf448eda6-IMG_20230614_154439.jpg",
+   "https://trouverunlogement.lescrous.fr/medias/522/648addabc54c7-IMG_20230614_154428.jpg",
+   "https://trouverunlogement.lescrous.fr/medias/522/648adb1d8c741-IMG_20230614_153953.jpg",
+   "https://trouverunlogement.lescrous.fr/medias/522/648ad999ac2d2-IMG_20230614_154310.jpg",
+   "https://trouverunlogement.lescrous.fr/medias/522/648ad999c0642-IMG_20230614_153545_1.jpg",
+   "https://trouverunlogement.lescrous.fr/medias/27d4c545-fc8e-11e7-89ed-005056940822/5a620de1e0710-Le Velum_4.jpg"
+  ],
+  "dpe": null,
+  "building_year": null,
+  "extra": {
+   "tool_id": 48,
+   "geo_type": "exact",
+   "occupation_modes": {
+    "house_sharing": 246.61
+   },
+   "booking_fee": 70.0,
+   "high_demand": false,
+   "low_stock": false,
+   "available": true,
+   "pmr": false,
+   "equipments": [
+    "Pièce à vivre",
+    "WC",
+    "Douche",
+    "Evier + plaque",
+    "Frigo"
+   ],
+   "transports": [
+    "Bus Bus : Ligne 6 (réseau T.U.M.)"
+   ],
+   "region": "Bordeaux",
+   "special_conditions": null
+  }
+ },
+ {
+  "source": "crous",
+  "source_id": "595",
+  "url": "https://trouverunlogement.lescrous.fr/tools/48/accommodations/595",
+  "title": "Ester T2 — Résidence Ester",
+  "description": "Résidence à proximité immédiate des écoles d'ingénieurs, ENSCI et ENSIL, dans le parc de la technopole ESTER proposant 94 T1 et 10 T1bis\n\n\n Accès Internet, parking gratuit, veilleur de nuit, laverie\n\n\n Loyers indiqués toutes charges comprises",
+  "listing_type": "residence",
+  "price": 507.53,
+  "charges": null,
+  "charges_included": true,
+  "deposit": null,
+  "agency_fees": null,
+  "surface": 32.0,
+  "rooms": 2,
+  "bedrooms": 1,
+  "furnished": true,
+  "housemates": null,
+  "city": null,
+  "postal_code": "87069",
+  "address": "Parc Ester, Rue Gémini 87069 LIMOGES Cédex",
+  "lat": 45.863,
+  "lon": 1.298,
+  "available_from": null,
+  "available_to": null,
+  "published_at": null,
+  "owner_type": "crous",
+  "owner_name": "Résidence Ester",
+  "phone": null,
+  "images": [
+   "https://trouverunlogement.lescrous.fr/medias/595/5a86fcd76451c-Ester T1 bis 133.jpg",
+   "https://trouverunlogement.lescrous.fr/medias/3f6302f6-0821-11e8-89ed-005056940822/5a86e7a264ff1-Ester exterieur.jpg"
+  ],
+  "dpe": null,
+  "building_year": null,
+  "extra": {
+   "tool_id": 48,
+   "geo_type": "exact",
+   "occupation_modes": {
+    "alone": 507.53
+   },
+   "booking_fee": 70.0,
+   "high_demand": false,
+   "low_stock": false,
+   "available": true,
+   "pmr": false,
+   "equipments": [
+    "Pièce à vivre",
+    "WC",
+    "Douche",
+    "Evier + plaque",
+    "Frigo"
+   ],
+   "transports": [
+    "Bus Lignes 10 et 20"
+   ],
+   "region": "Limoges",
+   "special_conditions": null
+  }
+ },
+ {
+  "source": "crous",
+  "source_id": "315",
+  "url": "https://trouverunlogement.lescrous.fr/tools/48/accommodations/315",
+  "title": "T1 — GRANDES ARCADES",
+  "description": "Résidence avec parking et balcons dominant le site verdoyant des Arcades de Périgueux.\n\n\n Située à 15 min à pied du centre-ville et de la gare, à 5 min à pied du Pôle universitaire de Périgueux (IUT, Fac de droit, ESPE) et du lycée Albert Claveille. Située à côté du RU L'Entracte.\n\n\n Résidence conventionnée APL.",
+  "listing_type": "residence",
+  "price": 406.67,
+  "charges": null,
+  "charges_included": true,
+  "deposit": null,
+  "agency_fees": null,
+  "surface": 25.0,
+  "rooms": 1,
+  "bedrooms": 1,
+  "furnished": true,
+  "housemates": null,
+  "city": null,
+  "postal_code": "24000",
+  "address": "49 rue JEAN SECRET 24000 PERIGUEUX",
+  "lat": 45.195,
+  "lon": 0.713,
+  "available_from": null,
+  "available_to": null,
+  "published_at": null,
+  "owner_type": "crous",
+  "owner_name": "GRANDES ARCADES",
+  "phone": null,
+  "images": [
+   "https://trouverunlogement.lescrous.fr/medias/315/6221e3c5f3ce5-T1_les_arcades_1.jpg",
+   "https://trouverunlogement.lescrous.fr/medias/315/5a61f74a0d443-Les Grandes Arcades_3.jpg",
+   "https://trouverunlogement.lescrous.fr/medias/315/5a61f6d908c0a-Les Grandes Arcades_4.jpg",
+   "https://trouverunlogement.lescrous.fr/medias/1522dbb1-fc90-11e7-89ed-005056940822/5a61f3ab3c16c-Les Grandes Arcades_1.jpg",
+   "https://trouverunlogement.lescrous.fr/medias/1522dbb1-fc90-11e7-89ed-005056940822/5a61f3ab40147-Les Grandes Arcades_2.jpg",
+   "https://trouverunlogement.lescrous.fr/medias/1522dbb1-fc90-11e7-89ed-005056940822/6221e2c515819-Exterieur_les_grandes_arcades.jpg"
+  ],
+  "dpe": null,
+  "building_year": null,
+  "extra": {
+   "tool_id": 48,
+   "geo_type": "exact",
+   "occupation_modes": {
+    "alone": 406.67
+   },
+   "booking_fee": 70.0,
+   "high_demand": false,
+   "low_stock": false,
+   "available": true,
+   "pmr": false,
+   "equipments": [
+    "WC",
+    "Douche",
+    "Evier + plaque",
+    "Frigo",
+    "Balcon"
+   ],
+   "transports": [
+    "Bus arrêt de bus devant la résidence\nPéribus ligne 9",
+    "Train gare SNCF de Périgueux"
+   ],
+   "region": "Bordeaux",
+   "special_conditions": null
+  }
+ },
+ {
+  "source": "crous",
+  "source_id": "756",
+  "url": "https://trouverunlogement.lescrous.fr/tools/48/accommodations/756",
+  "title": "T2 Couple — Frida Kahlo",
+  "description": "Résidence récente sécurisée, à proximité immédiate du Campus de Bobigny : IUT, FAC de médecine et Staps, mais également du restaurant universitaire et du centre commercial Drancy-Avenir. Services proposés : connexion internet haut débit, laverie, parking, salle d'étude. Transport : Métro ligne 7 Fort d'Aubervilliers - Métro ligne 7 La Courneuve - Tramway T1 Drancy-avenir - Bus 248 - 134 - 234",
+  "listing_type": "residence",
+  "price": 342.0,
+  "charges": null,
+  "charges_included": true,
+  "deposit": null,
+  "agency_fees": null,
+  "surface": 30.1,
+  "rooms": 2,
+  "bedrooms": 1,
+  "furnished": true,
+  "housemates": null,
+  "city": null,
+  "postal_code": "93000",
+  "address": "79 Rue Edouard Renard 93000 BOBIGNY",
+  "lat": 48.917,
+  "lon": 2.412,
+  "available_from": null,
+  "available_to": null,
+  "published_at": null,
+  "owner_type": "crous",
+  "owner_name": "Frida Kahlo",
+  "phone": null,
+  "images": [
+   "https://trouverunlogement.lescrous.fr/medias/756/5a845ab8579eb-Bobigny_Frida_Kahlo_grandT1_6.jpg",
+   "https://trouverunlogement.lescrous.fr/medias/756/5a845ab904498-Bobigny_Frida_Kahlo_grandT1_5.jpg",
+   "https://trouverunlogement.lescrous.fr/medias/756/5a845ab95fd08-Bobigny_Frida_Kahlo_GrandT1_1.jpg",
+   "https://trouverunlogement.lescrous.fr/medias/f3a1eff8-0042-11e8-89ed-005056940822/5a7c740409567-Bobigny_Frida_Kahlo_ext.jpg",
+   "https://trouverunlogement.lescrous.fr/medias/f3a1eff8-0042-11e8-89ed-005056940822/5a7c740532178-Bobigny_Frida_Kahlo_int.jpg",
+   "https://trouverunlogement.lescrous.fr/medias/f3a1eff8-0042-11e8-89ed-005056940822/5a7c74068f787-Bobigny_Frida_Kahlo_laverie.jpg",
+   "https://trouverunlogement.lescrous.fr/medias/f3a1eff8-0042-11e8-89ed-005056940822/5a7c7407a365d-Bobigny_Frida_kahlo_salle_travail.jpg"
+  ],
+  "dpe": null,
+  "building_year": null,
+  "extra": {
+   "tool_id": 48,
+   "geo_type": "exact",
+   "occupation_modes": {
+    "house_sharing": 342.0
+   },
+   "booking_fee": 70.0,
+   "high_demand": false,
+   "low_stock": false,
+   "available": true,
+   "pmr": false,
+   "equipments": [
+    "Pièce à vivre",
+    "WC",
+    "Douche",
+    "Evier + plaque",
+    "Frigo"
+   ],
+   "transports": [
+    "Tramway Tramway T1 - Arrêt Drancy-Avenir",
+    "Métro ligne 7 - Arrêt Fort d'Aubervilliers ou La Courneuve",
+    "Bus 134 - 234 - 248- 330"
+   ],
+   "region": "Créteil",
+   "special_conditions": null
+  }
+ }
+]

@@ -409,6 +409,24 @@ for any mission that touches these areas.
 - Diagnostics: text-free page outlines → `data/debug/<platform>-<page>-*.json` (once per platform/page/version);
   activity log → `data/debug/ext-log.jsonl` (`inbox_scan`, `inbox_conversation`, `inbox_done`, `task_timeout`…).
 
+### Browser edition (this branch, `browser-edition`; worktree `C:\Workspace\rent-browser`)
+No Python backend, no server: the engine runs in the extension, the database is the browser's storage, the dashboard is
+static on Vercel (`regle.md` §1). Being built; the Python edition above stays the reference until it is replaced.
+- `engine/` (TypeScript, npm, `node-html-parser` + `he`; vitest, esbuild): runtime-neutral, so a mobile app can reuse it.
+  `src/types.ts` (`ListingData`, `SearchQuery`, `ConnectorError`, **`Env`**: fetch, sleep, random, now, store, log,
+  passChallenge: everything outside comes through it), `parsing.ts` (port of `parsing.py`, Paris times via `Intl`),
+  `html.ts` (`textOf` = BeautifulSoup `get_text(sep)`), `base.ts` (`isChallenge`, `mostlyNew`, `olderThan`,
+  `reachedPrevious`), `connectors/` (the 5, discover + PAP detail; field names = the Python ones), `crawl.ts`
+  (`crawlPlatform`: known ids, `caught_up`, postcodes). Leboncoin zones: no shapes in the engine yet, the plan passes
+  `override.locations`. Tests: `test/parsers.test.ts` against `backend/tests/fixtures` + `test/expected` (written by
+  `test/make_expected.py` from the Python parsers): a port is right when both give the same output.
+- `proof/` (extension 0.1.x, read-only): `src/background.ts` (Env in an extension: background `fetch` with the site's
+  Origin/Referer through declarativeNetRequest session rules for `tabIds: [-1]`; **site tabs**: `executeScript` world
+  MAIN in a background tab of the site for Lokaviz and Leboncoin, and for any host that refuses the background, learned
+  in `engine:via_tab`; a `webRequest` listener records header and cookie NAMES only), `extension/` (manifest, proof page),
+  `make_plan.py` (the real crawl plan from a COPY of `rent.db`, git-ignored `plan.json`), `run_proof.py`,
+  `compare_sites.py`, `diag_cookies.py`, `diag_lbc.py`. Build: `cd engine; npm run build:proof`.
+
 ### Frontend (`frontend/src`)
 - Pages: `Feed` (grid / split / map, filters in the URL), `Applications` (board; drawer with tabs **Application** and
   **Listing details**, live explanation while the browser works, catch stuck jobs), `Messages` (answered only, thread,
@@ -620,6 +638,8 @@ cd backend; .venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
 cd frontend; npm run dev                           # dashboard on http://localhost:5173
 cd frontend; npx tsc --noEmit -p .                 # type-check
 npx web-ext lint --source-dir extension            # extension (Firefox rules)
+cd engine; npx vitest run; npx tsc --noEmit -p .   # browser edition: engine tests + type-check
+cd engine; npm run build:proof                     # proof extension -> proof/extension/background.js
 ```
 Lint Python with `uvx ruff check rent tests --select F`. Docker: `docker compose -p renttest -f docker-compose.yml
 -f <override with ports 8001> up -d` to test the hosted stack, then `down -v`.
@@ -693,6 +713,11 @@ A task is **complete** when:
 | A search kind that refuses the listing type | `solo_apartment` doesn't accept `coloc`; pick a matching `listing_type` in tests |
 | `_` or `datetime` naive vs aware | Columns use `UTCDateTime` (always aware); compare aware datetimes only |
 | AI attribution | Never add `Co-Authored-By: Claude` or "Generated with Claude Code" to commits, PRs or anything on GitHub |
+| A `\u2028`, `\u00a0`... escape typed into a file becomes the real invisible character (Write / Edit tools) | In JS/TS build such characters from code points (`String.fromCharCode(0x2028)`), or patch with a Python script using `chr()`; check with `grep -P "[\x{2028}\x{00a0}]"` |
+| The extension in Playwright Chromium runs the OLD background after a rebuild, even with a new version | Chromium caches an unpacked extension's service worker in the profile: delete `<profile>/Default/Service Worker` before launching (`run_proof.py` `fresh_code`) |
+| A site answers a tab but not the extension's background | Measure what the request carries (`webRequest.onSendHeaders` + `extraHeaders`, names only): Anubis' pass is a partitioned cookie, DataDome's is SameSite=Lax; neither leaves with a background request. Send it from a tab of the site (world MAIN), never fake the cookie |
+| `chrome.scripting.executeScript` "Value is unserializable" | `undefined` can't be an argument: pass `null` |
+| Leboncoin's own website shows a captcha in Playwright Chromium | The browser is automated (the page load is checked); the API request sent from that same tab still answers. Compare Leboncoin with its website from a real browser only |
 
 ---
 

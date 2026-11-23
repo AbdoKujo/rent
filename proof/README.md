@@ -1,0 +1,36 @@
+# rent engine proof
+
+Can the user's own browser read the five platforms by itself, with no server? This small extension answers that
+before the browser edition is built on it (`regle.md` §1). It runs the engine (`engine/`) in its background every 10
+minutes with your real crawl plan, **read-only**: it never opens a form, never sends anything, and keeps only counts,
+statuses, timings, postcodes and header names (never page text, never a cookie value).
+
+## Build
+
+```powershell
+cd backend; .venv\Scripts\python.exe -X utf8 <scratchpad>\plan.py <copy.db> ..\proof\plan.json   # your crawl plan (optional)
+cd engine; npm install; npm run build:proof     # -> proof/extension/background.js
+```
+
+Without `plan.json` the build writes a Paris-only plan. `plan.json` is git-ignored: it comes from your own searches.
+
+## Run it for a day in your Firefox
+
+1. `about:debugging#/runtime/this-firefox` > **Load Temporary Add-on** > `proof/extension/manifest.json`.
+   It sits next to the real rent extension without touching it (no content script, its own id).
+2. Click its toolbar button: the results page opens. **Run a round now** once, then leave Firefox open.
+3. A round opens a background tab of Lokaviz and of Leboncoin for a few seconds (some sites only answer a request made
+   from one of their own pages), then closes them.
+4. After a day: **Export results (JSON)** and give the file to Claude, who compares it with each platform's website.
+
+Firefox forgets a temporary add-on when it closes: load it again after a restart (the results are lost with it).
+
+## Run it in Chromium from a script (what Claude does)
+
+```powershell
+backend\.venv\Scripts\python.exe -X utf8 proof\run_proof.py <profile_dir> [rounds] [minutes_between] [--seed-pap backend\data\pap_order.json]
+```
+
+A real (not headless) Chromium window placed off-screen, with a profile kept between runs. `compare_sites.py` compares
+the last round with each platform's own website and with what the Python rent stored; `diag_cookies.py` and
+`diag_lbc.py` are the diagnoses that found why Lokaviz and Leboncoin need a tab of their site.

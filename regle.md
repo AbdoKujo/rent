@@ -43,14 +43,32 @@
 - **[décidé] 23/11** Édition navigateur **sans e-mail** (ni lecture IMAP, ni envoi SMTP) : les notifications viennent de
   l'extension. Conséquence : les réponses que PAP et Lokaviz envoient par e-mail, et les alertes e-mail des
   plateformes, ne sont pas suivies par rent (l'utilisateur les lit dans sa boîte).
-- **[proposé] 23/11** Le **moteur** (crawl, correspondances, score, alertes, envoi, réponses) tourne dans
+- **[décidé] 23/11** Le **moteur** (crawl, correspondances, score, alertes, envoi, réponses) tourne dans
   **l'extension** (son fond, réveillé toutes les quelques minutes), pas dans l'onglet du dashboard : les alertes doivent
   partir dashboard fermé. Le dashboard parle à l'extension au lieu de l'API (un seul fichier : `src/api.ts`). Le cœur du
   moteur en TypeScript sans dépendance au navigateur (requêtes, stockage, notifications, onglets derrière de petites
-  interfaces), pour le réutiliser dans une appli mobile. À réécrire : ≈ 7 300 lignes de logique Python.
-- **[proposé] 23/11** Avant la réécriture, **une preuve d'un jour** en lecture seule : l'extension lit les 5 plateformes
-  depuis son fond toutes les 5 min pendant quelques heures, comparé au site de chaque plateforme ; repli pour
-  Leboncoin : chercher depuis un onglet leboncoin.fr.
+  interfaces : `engine/src/types.ts` `Env`), pour le réutiliser dans une appli mobile. À réécrire : ≈ 7 300 lignes de
+  logique Python. **[codé] 23/11** : les 5 connecteurs (recherche), la profondeur de lecture, le passage de crawl.
+- **[décidé] 23/11** **Mobile plus tard** (Q10 tranchée : « lets do webapp and the mobile app for later ») : au départ le
+  téléphone reçoit les alertes (ntfy) avec le lien de l'annonce ; plus tard une appli native qui réutilise le même moteur.
+- **[codé] 23/11** **La preuve** (`proof/`), en lecture seule : une petite extension lit les 5 plateformes avec le vrai
+  plan de crawl, toutes les 10 min. Mesuré le 23/11 dans Chromium depuis ce PC : les 5 répondent, mêmes nombres que le
+  rent Python (Crous 0, Lokaviz 6, PAP 13, La Carte des Colocs 148, Leboncoin 70) ; comparé au site de chaque
+  plateforme : PAP et Lokaviz identiques (PAP fait tourner 3 cartes de sa page 1 à chaque visite), La Carte des Colocs
+  identique sur la fenêtre lue ; Leboncoin pas comparable dans un navigateur automatisé (son site y affiche un captcha).
+  **[à faire, l'utilisateur]** : une journée dans son Firefox (`proof/README.md`), puis l'export comparé aux sites.
+- **[codé] 23/11** Une requête part **du fond de l'extension**, ou **d'un onglet du site** quand le site l'exige :
+
+  | Situation | Ce qu'on fait | Pourquoi |
+  |---|---|---|
+  | Lokaviz (Anubis) | la requête part d'un onglet lokaviz.fr ouvert en arrière-plan, puis fermé | le laissez-passer d'Anubis est un cookie « partitionné » : envoyé seulement quand la page du dessus est lokaviz.fr (mesuré : envoyé depuis un onglet, pas depuis le fond) |
+  | Leboncoin (DataDome) | la recherche part d'un onglet leboncoin.fr (la page elle-même, monde MAIN) | le cookie DataDome est SameSite=Lax : jamais envoyé depuis le fond (refus « t=it »), la même recherche depuis l'onglet répond 200 (mesuré) |
+  | PAP, La Carte des Colocs, Crous | depuis le fond, avec l'Origin et le Referer du site (declarativeNetRequest, requêtes sans onglet seulement) | répondent depuis le fond (mesuré) ; un POST de l'extension porterait sinon l'Origin `chrome-extension://` |
+  | Un site refuse le fond (page de défi, DataDome, Anubis) | la même requête repart aussitôt d'un onglet du site, et ce site passe en « onglet » pour la suite (retenu) | un mécanisme général plutôt qu'une liste figée : un site qui change n'arrête pas le crawl |
+  | L'onglet ne passe pas le défi seul (captcha à résoudre) | à faire : prévenir l'utilisateur, comme pour une candidature (`needs_user`) | seul un humain résout un captcha |
+
+  Ouvert : les onglets d'arrière-plan apparaissent quelques secondes dans la barre d'onglets à chaque passage ; une
+  fenêtre réduite dédiée serait plus discrète, à mesurer (une page réduite peut être ralentie).
 - **[proposé] 23/11** Limites connues de l'édition navigateur :
 
   | Situation | Ce qu'on fait | Pourquoi |
@@ -480,13 +498,12 @@ sur secteur : 16:38 → 20:08, puis 21:28 → 22:45) ; les sources rouges au ré
   main et retiré 3.
 - **Q7 [à trancher] 13/11** Les deux recherches existantes sont en Auto depuis avant la règle d'armement : elles
   restent armées. *Recommandation* : les repasser en Brouillon puis réarmer avec l'aperçu.
-- **Q10 [à trancher] 23/11** **Mobile** avec l'édition navigateur. Sur téléphone, Chrome n'accepte aucune extension,
-  Safari seulement dans une appli de l'App Store ; Firefox Android oui, mais Android et iOS arrêtent le travail de fond
-  d'une appli qu'on n'utilise pas : le moteur ne tournerait pas toutes les quelques minutes. Les données restent dans le
-  navigateur du PC : le dashboard ouvert sur le téléphone serait vide. *Recommandation* : au départ, le téléphone reçoit
-  les alertes (ntfy) avec le lien de l'annonce ; plus tard, une appli native (Capacitor) qui réutilise le même moteur
-  TypeScript et le même dashboard (Android : toutes les 15 min, plus avec une notification permanente ; iOS : Apple
-  décide quand) ; voir sur le téléphone les données du PC demande une synchronisation, donc un petit serveur.
+- **Q11 [à trancher] 23/11** **Saint-Denis n'est jamais cherché sur PAP** (les deux recherches qui le demandent). La
+  boîte de recherche de PAP le nomme « Saint-Denis (93) » (le département, pas un code postal) ; rent n'accepte qu'un
+  nom suivi d'un code postal (`pick_place` : « Clichy (92110) »), donc il a retenu « pas de lieu PAP » et ne le
+  demande plus. Vu depuis la boîte de recherche de PAP elle-même, le 23/11. *Recommandation* : accepter aussi
+  « Nom (département) » quand le département est celui de la commune, et redemander les communes retenues « sans
+  lieu ». Concerne le rent Python (`main`) et l'édition navigateur (même règle portée).
 
 ## 11. Journal des décisions
 
@@ -527,3 +544,5 @@ sur secteur : 16:38 → 20:08, puis 21:28 → 22:45) ; les sources rouges au ré
 | 22/11 | « don't miss anything » : chaque passage relit jusqu'au dernier passage complet (date de la plateforme, ou ordre de la liste précédente pour PAP) ; La Carte des Colocs lue par lots de 30 ; annonces ratées rattrapées en silence (Q9) | §3 |
 | 23/11 | Édition navigateur (sans backend Python ni serveur, base dans le navigateur), dashboard sur Vercel, sans e-mail, sur la branche `browser-edition` ; moteur dans l'extension et preuve d'un jour proposés ; mobile : Q10 | §1, §10 |
 | 23/11 | Les documents vivants sont suivis par git (chaque branche a sa version) | persona |
+| 23/11 | « lets do webapp and the mobile app for later, go ahead and start » : moteur dans l'extension, preuve d'abord ; mobile plus tard (Q10 tranchée) | §1 |
+| 23/11 | Preuve mesurée dans Chromium : les 5 plateformes répondent au navigateur ; Lokaviz et Leboncoin depuis un onglet du site, les autres depuis le fond ; un site qui refuse le fond passe en onglet tout seul (choix de Claude, à revoir si besoin) | §1 |

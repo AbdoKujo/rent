@@ -1,0 +1,24 @@
+{
+  "name": "rent-engine",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "rent's engine in TypeScript: runs in the browser (extension), with no server.",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p .",
+    "build:proof": "node build-proof.mjs"
+  },
+  "dependencies": {
+    "he": "^1.2.0",
+    "node-html-parser": "^6.1.13"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.287",
+    "@types/he": "^1.2.3",
+    "@types/node": "^22.10.2",
+    "esbuild": "^0.24.2",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}

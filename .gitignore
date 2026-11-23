@@ -45,3 +45,7 @@ rent-extension.zip
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# browser edition: the proof's crawl plan is made from the user's own searches; built extension code
+proof/plan.json
+proof/extension/background.js

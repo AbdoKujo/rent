@@ -1,0 +1,41 @@
+[
+ {
+  "source": "pap",
+  "source_id": "465202016",
+  "url": "https://www.pap.fr/annonces/appartement-paris-17e-75017-r465202016",
+  "title": "Location meublée studio 11 m² Paris 17E (75017)",
+  "description": "Au pied du métro Porte Maillot, au dernier étage d'un immeuble pierre de taille (sans ascenseur) studio entièrement équipé avec cuisinette et salle de douche. Le studio est clair et calme. Canapé lit, placard, petit bureau. Commerces à toute proximité.",
+  "listing_type": "studio",
+  "price": 830.0,
+  "charges": null,
+  "charges_included": null,
+  "deposit": null,
+  "agency_fees": null,
+  "surface": 11.0,
+  "rooms": 1,
+  "bedrooms": 1,
+  "furnished": true,
+  "housemates": null,
+  "city": "Paris 17e",
+  "postal_code": "75017",
+  "address": "Paris 17e (75017)",
+  "lat": null,
+  "lon": null,
+  "available_from": null,
+  "available_to": null,
+  "published_at": "2026-11-08T23:00:00Z",
+  "owner_type": "private",
+  "owner_name": null,
+  "phone": null,
+  "images": [
+   "https://cdn.pap.fr/photos/pap/c8/7c/c87c88723e9ead814dbf54c5290b9746/c-p1.jpg",
+   "https://cdn.pap.fr/photos/pap/8f/61/8f612699df4bb08f75baed11ccba3429/8-p1.jpg",
+   "https://cdn.pap.fr/photos/pap/48/58/48581632263cc2756b098bd763850da4/4-p1.jpg",
+   "https://cdn.pap.fr/photos/pap/ab/7e/ab7e672b0ea2c0b404f542604b76f974/a-p1.jpg",
+   "https://cdn.pap.fr/photos/pap/b6/e6/b6e6ffc17ce0be151cb5e49d566c6c7e/b-p1.jpg"
+  ],
+  "dpe": null,
+  "building_year": null,
+  "extra": {}
+ }
+]

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>rent engine proof</title>
+  <style>
+    :root { --ink: #1d2433; --paper: #f7f3ea; --line: #ddd5c4; --ok: #1f7a4d; --bad: #b3261e; --warn: #9a6400; --enamel: #1f3f8f; }
+    @media (prefers-color-scheme: dark) { :root { --ink: #e9e4d8; --paper: #171b24; --line: #343a48; --ok: #5fcf95; --bad: #ff8a80; --warn: #f2c063; --enamel: #8fb0ff; } }
+    body { margin: 0; padding: 16px; font: 14px/1.45 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+    h1 { font-size: 20px; margin: 0 0 4px; color: var(--enamel); }
+    h2 { font-size: 15px; margin: 24px 0 8px; }
+    p { margin: 4px 0 12px; max-width: 760px; }
+    button { font: inherit; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--ink); cursor: pointer; }
+    button.primary { background: var(--enamel); color: #fff; border-color: var(--enamel); }
+    .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; min-width: 640px; }
+    th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+    .ok { color: var(--ok); font-weight: 600; }
+    .bad { color: var(--bad); font-weight: 600; }
+    .warn { color: var(--warn); font-weight: 600; }
+    .muted { opacity: .7; }
+    code { font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>rent engine proof</h1>
+  <p>Every 10 minutes this extension reads the five platforms from your browser's background, with your crawl plan,
+    and keeps what it got: counts, statuses, timings. It never fills a form and never sends anything.</p>
+  <div class="bar">
+    <button class="primary" id="run">Run a round now</button>
+    <button id="export">Export results (JSON)</button>
+    <button id="clear">Clear</button>
+    <span id="status" class="muted"></span>
+  </div>
+
+  <h2>By platform</h2>
+  <div class="wrap"><table id="summary"><thead><tr>
+    <th>Platform</th><th>Runs</th><th>Answered</th><th>Refused</th><th>Last run</th><th>Found</th><th>New</th><th>Areas</th><th>Last error</th>
+  </tr></thead><tbody></tbody></table></div>
+
+  <h2>Last runs</h2>
+  <div class="wrap"><table id="runs"><thead><tr>
+    <th>When</th><th>Platform</th><th>Result</th><th>Found</th><th>New</th><th>Time</th><th>Newest listings</th>
+  </tr></thead><tbody></tbody></table></div>
+
+  <h2>Last requests</h2>
+  <div class="wrap"><table id="requests"><thead><tr>
+    <th>When</th><th>Platform</th><th>Request</th><th>Status</th><th>Time</th><th>Notes</th>
+  </tr></thead><tbody></tbody></table></div>
+
+  <script src="proof.js"></script>
+</body>
+</html>

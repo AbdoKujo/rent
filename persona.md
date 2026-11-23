@@ -130,8 +130,9 @@ sections touched). Keep it short; the detail lives in git and `regle.md`.
 
 Before starting any feature, **read the relevant sections of `regle.md`** and the "État en cours" of
 `historique.md`: the rules there win over assumptions. Note: `persona.md`, `CLAUDE.md`, `regle.md`,
-`regle_production.md` and `historique.md` are tracked in git since 23/11: each branch has its own version (on
-`browser-edition` they describe the browser edition), so update the copy of the branch you are working on.
+`regle_production.md` and `historique.md` are tracked in git since 23/11. `persona.md` describes the code of its own
+branch; `regle.md`, `regle_production.md` and `historique.md` are product-wide: after editing them in one worktree, copy
+them to the others (`C:\Workspace\rent` = main, `rent-browser` = browser-edition, `rent-mobile` = mobile-edition).
 
 ---
 
@@ -650,8 +651,16 @@ Lint Python with `uvx ruff check rent tests --select F`. Docker: `docker compose
   debug outlines), `*.db`, keys, caches, `node_modules`, builds. The five living documents are tracked (23/11).
   Before a commit, scan the staged files for keys and personal data.
 - Branch `browser-edition` (from `main`, 23/11): the browser edition (no Python backend, no server, database in the
-  browser, dashboard on Vercel, `regle.md` §1). `main` keeps the Python edition as it is; never merge one into the other
-  without my say.
+  browser, dashboard on Vercel, `regle.md` §1). Branch `mobile-edition` (from `browser-edition`, 23/11): the phone app on
+  the same engine. `main` keeps the Python edition as it is; never merge one into the other without my say. Engine
+  changes are written on `browser-edition`, then merged into `mobile-edition` (proposed, `regle.md` §1).
+- One folder per branch, git worktrees of the same repository (23/11): `C:\Workspace\rent` = `main` (my real rent: the
+  backend `.venv`, `backend/data/`), `C:\Workspace\rent-browser` = `browser-edition`, `C:\Workspace\rent-mobile` =
+  `mobile-edition`. A commit made in one folder is seen from the others (`git log <branch>`); a branch can be checked out
+  in one folder only, so never `git checkout` another branch inside a folder. Only `rent` has the Python `.venv` and the
+  real data: the Python scripts of the other branches run with `C:\Workspace\rent\backend\.venv\Scripts\python.exe`.
+- On GitHub since 23/11: `browser-edition` and `mobile-edition` (each tracks `origin/<branch>`). `main` on GitHub is
+  still the 22/11 commit until I ask to push it.
 - No deployment is running: the Docker stack is ready (`docker-compose.yml`, `.env.example`) for when I host it.
 
 ---

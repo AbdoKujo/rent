@@ -8,11 +8,15 @@ statuses, timings, postcodes and header names (never page text, never a cookie v
 ## Build
 
 ```powershell
-cd backend; .venv\Scripts\python.exe -X utf8 <scratchpad>\plan.py <copy.db> ..\proof\plan.json   # your crawl plan (optional)
-cd engine; npm install; npm run build:proof     # -> proof/extension/background.js
+# your crawl plan (optional): from the Python rent's folder, which has the .venv and your real searches
+cd C:\Workspace\rent\backend
+.venv\Scripts\python.exe -X utf8 C:\Workspace\rent-browser\proof\make_plan.py $env:TEMP\rent-plan.db C:\Workspace\rent-browser\proof\plan.json
+
+cd C:\Workspace\rent-browser\engine; npm install; npm run build:proof     # -> proof/extension/background.js
 ```
 
-Without `plan.json` the build writes a Paris-only plan. `plan.json` is git-ignored: it comes from your own searches.
+`make_plan.py` reads `rent.db` read-only and works on a copy (`$env:TEMP\rent-plan.db`). Without `plan.json` the build
+writes a Paris-only plan. `plan.json` is git-ignored: it comes from your own searches.
 
 ## Run it for a day in your Firefox
 
@@ -24,11 +28,12 @@ Without `plan.json` the build writes a Paris-only plan. `plan.json` is git-ignor
 4. After a day: **Export results (JSON)** and give the file to Claude, who compares it with each platform's website.
 
 Firefox forgets a temporary add-on when it closes: load it again after a restart (the results are lost with it).
+Tried on 23/11 in Firefox 160 (temporary add-on, fresh profile, one round): the 5 platforms answer, no refusal.
 
 ## Run it in Chromium from a script (what Claude does)
 
 ```powershell
-backend\.venv\Scripts\python.exe -X utf8 proof\run_proof.py <profile_dir> [rounds] [minutes_between] [--seed-pap backend\data\pap_order.json]
+C:\Workspace\rent\backend\.venv\Scripts\python.exe -X utf8 proof\run_proof.py <profile_dir> [rounds] [minutes_between] [--seed-pap C:\Workspace\rent\backend\data\pap_order.json]
 ```
 
 A real (not headless) Chromium window placed off-screen, with a profile kept between runs. `compare_sites.py` compares

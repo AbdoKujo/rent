@@ -39,6 +39,8 @@ export interface Listing {
   matches: Match[]; best_score: number | null; application_id: number | null; application_status: string | null;
   ai_provider: string | null; commute: Record<string, Commute> | null;
   verify: boolean; nearly: boolean; travel_week_minutes: number | null;
+  /** may be this same flat: same area, rent and size, a text that can't tell (with your application, if any) */
+  maybe_same: { id: number; source: string; url: string; title: string; application_status: string | null }[];
 }
 
 export interface Commute {

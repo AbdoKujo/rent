@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
@@ -8,6 +9,7 @@ from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session, aliased
 
 from .. import ai
+from ..apply.applier import idempotency_key
 from ..auth import rate_limit
 from ..db import utcnow
 from ..models import Application, Listing, Match, User, UserListing
@@ -112,6 +114,21 @@ def get_filters(
     )
 
 
+def listing_ref(q: str) -> list:
+    """A pasted link or a platform's own number finds its listing (24/11: the PAP link and "r466300211" found nothing:
+    only title, description, address and postcode were searched). Every platform: the link without its query or
+    fragment, the link as given, and the last number of 6 digits or more (PAP "r466300211", Leboncoin "/3306601650")."""
+    q = q.strip()
+    conds = []
+    if q.lower().startswith(("http://", "https://", "www.")):
+        link = q.split("#")[0]
+        conds += [Listing.url.ilike(f"%{link.split('?')[0].rstrip('/')}%"), Listing.url == link]
+    numbers = re.findall(r"\d{6,}", q)
+    if numbers:
+        conds.append(Listing.source_id == numbers[-1])
+    return conds
+
+
 def build_stmt(f: Filters, user: User):
     ul = aliased(UserListing)
     stmt = select(Listing).outerjoin(ul, and_(ul.listing_id == Listing.id, ul.user_id == user.id))
@@ -141,7 +158,7 @@ def build_stmt(f: Filters, user: User):
     if f.q:
         like = f"%{f.q}%"
         stmt = stmt.where(or_(Listing.title.ilike(like), Listing.description.ilike(like),
-                              Listing.address.ilike(like), Listing.postal_code.ilike(like)))
+                              Listing.address.ilike(like), Listing.postal_code.ilike(like), *listing_ref(f.q)))
     if f.min_price is not None:
         stmt = stmt.where(Listing.price >= f.min_price)
     if f.max_price is not None:
@@ -255,6 +272,11 @@ def outs(db: Session, user: User, rows: list[Listing], states: dict[int, UserLis
             matches.setdefault(m.listing_id, []).append(m)
         for a in db.scalars(select(Application).where(Application.listing_id.in_(chunk), Application.user_id == user.id).order_by(Application.id)):
             apps[a.listing_id] = a
+    twin_ids = {i for r in rows for i in ((r.extra or {}).get("maybe_same") or []) if isinstance(i, int)}
+    twins = {t.id: t for t in db.scalars(select(Listing).where(Listing.id.in_(twin_ids)))} if twin_ids else {}
+    twin_apps = {a.idempotency_key: a.status for a in db.scalars(select(Application).where(
+        Application.user_id == user.id, Application.idempotency_key.in_([idempotency_key(t, user.id) for t in twins.values()])))} \
+        if twins else {}
     out = []
     for r in rows:
         data = {k: getattr(r, k) for k in LISTING_COLUMNS}
@@ -271,6 +293,9 @@ def outs(db: Session, user: User, rows: list[Listing], states: dict[int, UserLis
         data["travel_week_minutes"] = week_minutes(st.commute if st else None)
         if r.id in apps:
             data["application_id"], data["application_status"] = apps[r.id].id, apps[r.id].status
+        data["maybe_same"] = [{"id": t.id, "source": t.source, "url": t.url, "title": t.title,
+                               "application_status": twin_apps.get(idempotency_key(t, user.id))}
+                              for i in ((r.extra or {}).get("maybe_same") or []) if (t := twins.get(i)) is not None]
         out.append(ListingOut.model_validate(data))
     return out
 
@@ -285,7 +310,7 @@ SORT = "^(newest|score|price|price_m2|surface|published)$"
 @router.get("", response_model=ListingPage)
 def list_listings(
     user: User = USER, db: Session = DB, f: Filters = Depends(get_filters),
-    sort: str = Query("newest", pattern=SORT), limit: int = Query(50, le=300), offset: int = 0,
+    sort: str = Query("newest", pattern=SORT), limit: int = Query(50, le=1000), offset: int = 0,  # the feed asks 150 more at a time
 ):
     rows, total, states = run_query(db, f, user, sort, limit, offset)
     return ListingPage(items=outs(db, user, rows, states, f.profile_id), total=total)

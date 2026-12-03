@@ -19,8 +19,8 @@ from sqlalchemy.exc import OperationalError
 from starlette.requests import Request
 
 from rent.connectors import base, get_connector
-from rent.connectors.base import ConnectorError, ListingData, SearchQuery, is_offline, mostly_new, reached_previous
-from rent.connectors.pap import PapConnector, pick_place
+from rent.connectors.base import ConnectorError, ListingData, SearchQuery, is_offline, mostly_new
+from rent.connectors.pap import BAND_MAX, MAX_PAGES, PapConnector, pick_place
 from rent.db import SessionLocal, engine, session_scope, utcnow
 
 SEARCH = {"name": "crawl", "kind": "solo_apartment", "max_rent": 900, "sources": ["pap"],
@@ -30,8 +30,10 @@ CARD = ('<div class="search-list-item-alt"><a class="item-title" href="/annonces
 CLICHY = {"code": "92024", "name": "Clichy", "postal_codes": ["92110"], "center": [2.30412, 48.9041]}
 
 
-def _page(ids) -> str:
-    return "<html><body>" + "".join(CARD.format(id=i, price=700 + n) for n, i in enumerate(ids)) + "</body></html>"
+def _page(ids, total: int | None = None) -> str:
+    """A PAP search page; `total` = how many listings the whole search holds (PAP writes it in its page data)."""
+    data = f'<div data-infinite-scroll="{{&quot;piano&quot;:{{&quot;annonces_total&quot;:{total}}}}}"></div>' if total is not None else ""
+    return "<html><body>" + data + "".join(CARD.format(id=i, price=700 + n) for n, i in enumerate(ids)) + "</body></html>"
 
 
 async def _no_sleep(_seconds):
@@ -196,75 +198,92 @@ def test_mostly_new():
 
 @pytest.fixture
 def pap(monkeypatch, tmp_path):
-    """A fake PAP: `pages[n]` = the ids on page n, the place box answers like the real one; every URL recorded."""
+    """A fake PAP that behaves like the real one (measured 23/11): `lists[key]` = the ids of one search, in PAP's order,
+    `key` = the end of its address ("jusqu-a-900-euros", "entre-1401-et-2835-euros"); 13 cards a page; the page
+    says how many listings the search holds; past the last page, or past page 25, PAP answers page 1. The place box
+    answers like the real one. Every address asked is recorded."""
     calls: list[str] = []
-    pages: dict[int, list[int]] = {}
+    lists: dict[str, list[int]] = {}
 
     async def fake(url: str, browser: str):
         calls.append(url.rsplit("/", 1)[-1])
         if "/json/ac-geo" in url:
             return 200, json.dumps([{"id": 43322, "name": "Clichy-sous-Bois (93390)"}, {"id": 43269, "name": "Clichy (92110)"}]), url
-        m = re.search(r"-euros-(\d+)$", url)
-        return 200, _page(pages.get(int(m.group(1)) if m else 1, [])), url
+        m = re.search(r"-((?:jusqu-a-\d+|entre-\d+-et-\d+)-euros)(?:-(\d+))?$", url)
+        key, page = (m.group(1), int(m.group(2) or 1)) if m else ("", 1)
+        ids = lists.get(key, [])
+        last = min(MAX_PAGES, max(1, -(-len(ids) // 13)))
+        if page > last:  # PAP sends back to page 1
+            return 200, _page(ids[:13], total=len(ids)), url[: url.rindex(f"-{page}")]
+        return 200, _page(ids[13 * (page - 1):13 * page], total=len(ids)), url
 
     monkeypatch.setattr(PapConnector, "_browser_fetch", staticmethod(fake))
     monkeypatch.setattr(PapConnector, "_cache_file", lambda self: tmp_path / "pap_places.json")
-    monkeypatch.setattr(PapConnector, "_orders_file", lambda self: tmp_path / "pap_order.json")
     monkeypatch.setattr(base.asyncio, "sleep", _no_sleep)
-    return pages, calls
+    return lists, calls
 
 
 def _pages_read(calls):
     return [c for c in calls if "locations-appartement" in c]
 
 
-def test_reached_previous():
-    previous = [str(i) for i in range(100, 160)]
-    assert reached_previous(["900", "101", "102", "103"], previous)  # new on top, then the old list
-    assert reached_previous(["101", "103", "106"], previous)  # one or two rented meanwhile
-    assert not reached_previous(["155", "151", "158", "150", "157"], previous)  # republished, scattered
-    assert not reached_previous(["101", "102"], previous)  # two in a row could be chance
-    assert not reached_previous(["101", "102", "103"], previous + ["102"])  # 102 repeats: a promoted card
+def test_pap_reads_the_whole_list_every_time(pap):
+    """23/11: PAP sorts by (re)publication DAY only. Page 1 held the same re-dated listings at every crawl while the
+    listings published that day sat on pages 8-11; rent stopped at page 1 ("same as last time") and missed 47. A list
+    whose cards show no date is read to its last page, at every crawl."""
+    lists, calls = pap
+    redated = list(range(470005000, 470005091))  # 7 pages of old listings re-dated today, known to rent
+    new = [470009001, 470009002, 470009003]
+    rest = list(range(470006000, 470006030))
+    lists["jusqu-a-900-euros"] = redated + new + rest
+    known = frozenset(str(i) for i in redated + rest)
+    q = SearchQuery(profile_ids=[1], max_rent=900, known=known)
+    found = {f.source_id for f in asyncio.run(PapConnector().discover(q))}
+    assert {str(i) for i in new} <= found and len(found) == 124
+    assert len(_pages_read(calls)) == 10  # pages 1-10, then page 11 is page 1 again: the end
+
+    calls.clear()  # 15 minutes later PAP put one more listing of the day on page 8: still read, page 1 unchanged
+    lists["jusqu-a-900-euros"] = redated + new[:1] + [470009004] + new[1:] + rest
+    found = {f.source_id for f in asyncio.run(PapConnector().discover(SearchQuery(profile_ids=[1], max_rent=900, known=known)))}
+    assert "470009004" in found and len(_pages_read(calls)) == 10
 
 
-def test_pap_first_crawl_of_a_list_reads_while_pages_are_new(pap):
-    pages, calls = pap
-    for n in range(1, 9):  # 13 cards a page, newest first; page 9 is empty
-        pages[n] = list(range(470001000 + 13 * (n - 1), 470001000 + 13 * n))
-    q = SearchQuery(profile_ids=[1], max_rent=900)
-    q.known = frozenset(str(i) for p in pages.values() for i in p if i >= 470001018)  # 18 new, then known
-    found = asyncio.run(PapConnector().discover(q))
-    assert len(_pages_read(calls)) == 2 and {str(i) for i in pages[1]} <= {f.source_id for f in found}
+def test_pap_stops_where_pap_sends_back_to_page_1(pap):
+    lists, calls = pap
+    ids = list(range(470001000, 470001027))
+    # promoted cards repeat on later pages, so PAP's total (30 cards) is never reached by different listings (27)
+    lists["jusqu-a-900-euros"] = ids[:13] + ids[:3] + ids[13:]
+    found = asyncio.run(PapConnector().discover(SearchQuery(profile_ids=[1], max_rent=900)))
+    assert len(found) == 27
+    assert [c.rsplit("-", 1)[-1] for c in _pages_read(calls)] == ["euros", "2", "3", "4"]  # page 4 = page 1: stop
 
 
-def test_pap_republished_listings_on_top_do_not_hide_new_ones(pap):
-    """22/11: old listings republished overnight filled pages 1-3 (all known to rent); a studio published the day
-    before was on page 4. Reading until "mostly known" stopped at page 1; rent now reads down to its last list."""
-    pages, calls = pap
-    previous = list(range(470003100, 470003160))  # the list as rent read it last time
-    url = PapConnector.build_url(SearchQuery(profile_ids=[1], max_rent=900))
-    PapConnector()._save_order(url, [str(i) for i in previous])
-    republished = [470003155, 470003151, 470003158, 470003150, 470003157, 470003153, 470003159, 470003152, 470003156,
-                   470003154, 470003149, 470003141, 470003147, 470003143, 470003145, 470003140, 470003148, 470003142,
-                   470003146, 470003144]
-    new = [470009000, 470009001, 470009002, 470009003, 470009004]
-    rest = [i for i in previous if i not in republished]
-    listing = republished + new + rest
-    for n in range(1, 8):
-        pages[n] = listing[13 * (n - 1):13 * n]
-    known = frozenset(str(i) for i in previous)  # every card on pages 1-2 except the new ones is known
-    found = asyncio.run(PapConnector().discover(SearchQuery(profile_ids=[1], max_rent=900, known=known)))
-    assert {str(i) for i in new} <= {f.source_id for f in found}
-    assert len(_pages_read(calls)) == 3  # down to where the previous list starts again, no further
-
-    calls.clear()  # ten minutes later, nothing happened: one page
-    asyncio.run(PapConnector().discover(SearchQuery(profile_ids=[1], max_rent=900, known=known)))
-    assert len(_pages_read(calls)) == 1
+def test_pap_cuts_a_list_longer_than_25_pages_in_price_bands(pap):
+    """PAP shows 25 pages at most: 399 listings up to 2 835 € could not all be reached through one list (303 seen)."""
+    lists, calls = pap
+    cheap, dear = list(range(470010000, 470010150)), list(range(470020000, 470020180))
+    lists["jusqu-a-2835-euros"] = (cheap + dear)[:13 * MAX_PAGES]  # what the single list would show
+    lists["jusqu-a-1400-euros"] = cheap
+    lists["entre-1401-et-2835-euros"] = dear
+    assert len(cheap) + len(dear) > BAND_MAX >= max(len(cheap), len(dear))
+    found = {f.source_id for f in asyncio.run(PapConnector().discover(SearchQuery(profile_ids=[1], max_rent=2835)))}
+    assert found == {str(i) for i in cheap + dear}  # every one, none lost to the 25-page limit
+    read = _pages_read(calls)
+    assert read[0].endswith("jusqu-a-2835-euros") and read.count(read[0]) == 1  # page 1 only: too long, cut
+    assert any(c.endswith("jusqu-a-1400-euros") for c in read) and any(c.endswith("entre-1401-et-2835-euros") for c in read)
 
 
-def test_pap_does_not_claim_caught_up_when_a_deeper_page_fails(pap, monkeypatch):
-    pages, calls = pap
-    pages[1] = list(range(470004000, 470004013))
+def test_pap_price_bands():
+    q = SearchQuery(profile_ids=[1], max_rent=2835)
+    assert PapConnector.build_url(q).endswith("-paris-75-g439-jusqu-a-2835-euros")
+    assert PapConnector.build_url(q, None, (1001, 2835)).endswith("-paris-75-g439-entre-1001-et-2835-euros")
+    assert PapConnector.split_band((0, 2835)) == [(0, 1400), (1401, 2835)]
+    assert PapConnector.split_band((1401, 1550)) is None  # too narrow to cut: read whole
+
+
+def test_pap_does_not_claim_complete_when_a_deeper_page_fails(pap, monkeypatch):
+    lists, calls = pap
+    lists["jusqu-a-900-euros"] = list(range(470004000, 470004030))
     real = PapConnector._browser_fetch
 
     async def page_two_refused(url, browser):
@@ -275,12 +294,11 @@ def test_pap_does_not_claim_caught_up_when_a_deeper_page_fails(pap, monkeypatch)
     monkeypatch.setattr(PapConnector, "_browser_fetch", staticmethod(page_two_refused))
     q = SearchQuery(profile_ids=[1], max_rent=900)
     assert len(asyncio.run(PapConnector().discover(q))) == 13 and q.incomplete
-    assert not PapConnector()._load_orders()  # no list order learnt from a cut-short crawl
 
 
 def test_pap_asks_for_flats_in_paris_and_the_suburbs_and_learns_each_place_once(pap):
-    pages, calls = pap
-    pages[1] = [470002001]
+    lists, calls = pap
+    lists["jusqu-a-1050-euros"] = [470002001]
     q = SearchQuery(profile_ids=[1], postal_codes=["75011"], communes=[CLICHY], max_rent=1050)
     asyncio.run(PapConnector().discover(q))
     assert [c for c in calls if "ac-geo" in c] == ["ac-geo?q=Clichy"]

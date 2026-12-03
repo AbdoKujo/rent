@@ -120,3 +120,10 @@ def backfill() -> None:
                 db.flush()
                 rematch_user(db, user_id)
             db.add(AppSetting(key="backfill_geo_v1", value=True))
+        if db.get(AppSetting, "backfill_duplicates_v1") is None:
+            # 24/11: listings folded as "the same flat" on postcode, rent and surface alone, whose text says another
+            # flat, are shown again, silently (no alert, never sent by Auto); their applications keep their own flat
+            from .pipeline.process import repair_duplicates
+
+            repair_duplicates(db)
+            db.add(AppSetting(key="backfill_duplicates_v1", value=True))

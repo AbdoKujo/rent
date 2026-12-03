@@ -26,7 +26,7 @@ from bs4 import BeautifulSoup
 from ..config import get_settings
 from .base import (
     APPLY, BROWSERS, DETAILS, DISCOVER, LOGIN, Connector, ConnectorError,
-    ListingData, SearchQuery, is_challenge, mostly_new, reached_previous,
+    ListingData, SearchQuery, is_challenge,
 )
 from .parsing import clean_text, find_postal_code, furnished_from_text, parse_fr_date, parse_int, parse_number, paris_datetime
 
@@ -36,10 +36,18 @@ BASE = "https://www.pap.fr"
 ID_RE = re.compile(r"-r(\d{6,})")
 NOT_HOUSING = ("garage", "parking", "bureau", "local", "terrain", "boutique", "commerce", "cave", "entrepot")
 PARIS = (439, "paris-75")
-# PAP lists the most recently (re)published first ("Publié le" = the republication date) and its cards show no
-# date. Old listings are republished all the time and push the new ones down: on 22/11 a studio published the
-# day before was on page 4. rent reads down to where its previous crawl's list starts again (`reached_previous`).
-MAX_PAGES = 12
+# PAP's order, measured on 23/11 over the whole list (399 listings): by (re)publication DAY only. Most listings are
+# re-dated every day ("Publié le 23 novembre" from page 1 to page 9, listings first seen weeks ago included), and
+# inside a day the order is not by time: that day's new listings sat on pages 8-11 while page 1 kept the same
+# re-dated ones. The cards show no date and the search has no date filter, so no page tells where "new" ends:
+# rent reads the WHOLE list every time (22/11 → 23/11 it stopped at page 1 when page 1 looked like last time, and
+# missed 47 listings). PAP also shows 25 pages at most (page 26 = page 1 again) and repeats promoted cards on every
+# page: 25 pages held 303 different listings of 399. So a list longer than BAND_MAX is cut in price bands, each read
+# whole ("…-jusqu-a-1000-euros" + "…-entre-1001-et-2835-euros" = PAP's 399 exactly, measured).
+MAX_PAGES = 25  # PAP's own limit
+BAND_MAX = 200  # listings per list: 25 pages hold ~300 different ones, keep a margin
+MIN_BAND = 100  # euros: a band is never cut narrower than this
+PAGE_PAUSE = (2.0, 4.0)  # seconds between two pages, like a person paging through
 
 
 def listing_type_from_slug(href: str, rooms: int | None) -> str:
@@ -224,40 +232,35 @@ class PapConnector(Connector):
 
     def __init__(self) -> None:
         self._places: dict[str, dict | None] | None = None  # commune code -> PAP place, or None when PAP has none
-        self._orders: dict[str, list[str]] | None = None  # search URL -> ids in the order of the last complete crawl
-
-    def _orders_file(self) -> Path:
-        return get_settings().data_dir / "pap_order.json"
-
-    def _load_orders(self) -> dict[str, list[str]]:
-        if self._orders is None:
-            try:
-                self._orders = json.loads(self._orders_file().read_text(encoding="utf-8"))
-            except (OSError, ValueError):
-                self._orders = {}
-        return self._orders
-
-    def _save_order(self, url: str, ids: list[str]) -> None:
-        self._load_orders()[url] = ids[:600]
-        try:
-            self._orders_file().write_text(json.dumps(self._orders), encoding="utf-8")
-        except OSError as exc:
-            log.warning("PAP: could not keep the list order: %s", exc)
 
     def matches_url(self, url: str) -> bool:
         return "pap.fr" in url
 
     @staticmethod
-    def build_url(query: SearchQuery, places: list[tuple[int, str]] | None = None) -> str:
-        """`places`: PAP (id, slug) pairs, the first one names the URL: paris-75-g439g43269g43335."""
+    def build_url(query: SearchQuery, places: list[tuple[int, str]] | None = None,
+                  band: tuple[int, int] | None = None) -> str:
+        """`places`: PAP (id, slug) pairs, the first one names the URL: paris-75-g439g43269g43335. `band`: a price
+        range (lo, hi) in euros, both included; lo = 0 is "up to hi"."""
         if query.override.get("url"):
             return query.override["url"]
         places = places or [PARIS]
         geo = f"{places[0][1]}-" + "".join(f"g{pid}" for pid, _ in places)
         url = f"{BASE}/annonce/locations-appartement-{geo}"
-        if query.max_rent:
-            url += f"-jusqu-a-{int(query.max_rent)}-euros"
+        lo, hi = band or (0, int(query.max_rent) if query.max_rent else 0)
+        if lo and hi:
+            url += f"-entre-{lo}-et-{hi}-euros"
+        elif hi:
+            url += f"-jusqu-a-{hi}-euros"
         return url
+
+    @staticmethod
+    def split_band(band: tuple[int, int]) -> list[tuple[int, int]] | None:
+        """Two halves of a price band (cut on a round 50 €), or None when it is already too narrow to cut."""
+        lo, hi = band
+        if hi - lo < 2 * MIN_BAND:
+            return None
+        mid = int(round((lo + hi) / 2 / 50.0) * 50)
+        return [(lo, mid), (mid + 1, hi)]
 
     # ------------------------------------------------------------------ places (Paris + the communes of the searches)
     def _cache_file(self) -> Path:
@@ -324,24 +327,49 @@ class PapConnector(Connector):
         return sorted(places)  # PAP's own order (smallest id first): no redirect on every page
 
     async def discover(self, query: SearchQuery) -> list[ListingData]:
-        url = self.build_url(query, None if query.override.get("url") else await self.places_for(query))
-        previous = self._load_orders().get(url)
+        """Every listing of the search: each list read to its last page, a list too long for PAP's 25 pages cut in
+        price bands (see MAX_PAGES). Known listings are returned too: their price may have changed."""
+        own = bool(query.override.get("url"))
+        places = None if own else await self.places_for(query)
+        bands: list[tuple[int, int] | None] = [(0, int(query.max_rent))] if query.max_rent and not own else [None]
+        out: dict[str, ListingData] = {}
+        first = True
+        while bands:
+            band = bands.pop(0)
+            if not first:
+                await asyncio.sleep(random.uniform(*PAGE_PAUSE))
+            first = False
+            halves = self.split_band(band) if band else None
+            items, total = await self._read_list(self.build_url(query, places, band), query, may_split=halves is not None)
+            if halves and total is not None and total > BAND_MAX:  # only page 1 was read: read each half whole instead
+                log.info("PAP: %s € holds %d listings, more than 25 pages show: reading %s", band, total, halves)
+                bands[:0] = halves
+                continue
+            for item in items:
+                out.setdefault(item.source_id, item)
+            if query.incomplete:
+                break
+        return list(out.values())
+
+    async def _read_list(self, url: str, query: SearchQuery, may_split: bool) -> tuple[list[ListingData], int | None]:
+        """One PAP list down to its last page. Returns (listings, PAP's total). With `may_split`, a list longer than
+        BAND_MAX stops after page 1: the caller cuts it in two."""
         out: list[ListingData] = []
-        order: list[str] = []  # this crawl's list, in PAP's order
-        seen, returned = set(query.known), set()
+        returned: set[str] = set()
+        total: int | None = None
         # PAP's Cloudflare refuses Python TLS fingerprints -> curl_cffi (browser fingerprints, see browser_get)
         for page in range(1, MAX_PAGES + 1):
             page_url = url if page == 1 else f"{url}-{page}"
             if page > 1:
-                await asyncio.sleep(random.uniform(1.5, 3.0))
+                await asyncio.sleep(random.uniform(*PAGE_PAUSE))
             try:
-                status, text, _ = await self.browser_get(page_url)
+                status, text, final = await self.browser_get(page_url)
             except Exception:
                 if not out:
                     raise
-                status, text = 0, ""
+                status, text, final = 0, "", page_url
             if status in (0, 403, 429, 503):
-                if out:  # keep what was read, but this crawl is not caught up: the next one reads down again
+                if out:  # keep what was read, but this crawl is not complete: the next one reads it all again
                     log.warning("PAP: page %d failed (HTTP %s), keeping the %d listings already read", page, status, len(out))
                     query.incomplete = True
                     break
@@ -350,26 +378,28 @@ class PapConnector(Connector):
                 break
             if status != 200:
                 raise ConnectorError(f"PAP HTTP {status}", "network")
+            if page > 1 and not re.search(rf"-{page}/?(?:[?#].*)?$", final):
+                break  # past the last page PAP sends back to page 1
             if page == 1:
                 self.snapshot("search", text)
             items = parse_search(text)
             if page == 1 and not items and "search-list-item" not in text:
                 raise ConnectorError("PAP: no listing cards found (layout changed or challenge page)", "schema")
-            ids = [i.source_id for i in items]
-            done = reached_previous(ids, previous) if previous else not mostly_new(items, seen)
-            out.extend(i for i in items if i.source_id not in returned)  # known ones too: their price may have changed
-            order.extend(ids)
-            returned.update(ids)
-            seen.update(returned)
-            total = total_of(text)
-            if not items or done or (total is not None and len(returned) >= total):
+            if page == 1:
+                total = total_of(text)
+                if may_split and total is not None and total > BAND_MAX:
+                    return items, total
+            fresh = [i for i in items if i.source_id not in returned]
+            if not fresh:
+                break  # nothing this crawl has not read already: the end of the list
+            out.extend(fresh)
+            returned.update(i.source_id for i in fresh)
+            if total is not None and len(returned) >= total:
                 break
-            if page < MAX_PAGES:
-                log.info("PAP: page %d is still above the previous crawl's list, reading page %d", page, page + 1)
-        if not query.incomplete:  # below what we read, the previous list is still in place
-            mine = set(order)
-            self._save_order(url, order + [sid for sid in previous or [] if sid not in mine])
-        return out
+        else:
+            if total is not None and len(returned) < total:
+                log.warning("PAP: %d of %d listings within %d pages, the rest is out of reach: %s", len(returned), total, MAX_PAGES, url)
+        return out, total
 
     async def fetch_details(self, url: str) -> ListingData | None:
         status, text, final_url = await self.browser_get(url)

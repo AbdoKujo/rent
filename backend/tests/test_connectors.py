@@ -32,7 +32,6 @@ def fetch(monkeypatch, tmp_path):
         return None
 
     monkeypatch.setattr(PapConnector, "_browser_fetch", staticmethod(fake))
-    monkeypatch.setattr(PapConnector, "_orders_file", lambda self: tmp_path / "pap_order.json")
     monkeypatch.setattr(base.asyncio, "sleep", no_sleep)
     return holder, calls
 

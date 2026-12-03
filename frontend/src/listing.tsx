@@ -238,6 +238,16 @@ export function ListingBody({ l, profiles, inApplication = false, onHidden }: {
           <EyeOff size={15} /> {l.status === "hidden" ? "Unhide" : "Hide"}</button>
       </div>
 
+      {(l.maybe_same || []).length > 0 && (
+        <div className="alert alert-warn"><AlertTriangle size={18} />
+          <div><b>Maybe the same flat as another listing</b>: same area, rent and size, but the texts don't tell.
+            <ul>{l.maybe_same.map((t) => (
+              <li key={t.id}><a href={t.url} target="_blank" rel="noreferrer">{t.source}: {t.title}</a>
+                {t.application_status && !["draft", "approved", "failed"].includes(t.application_status)
+                  ? <> · you applied ({t.application_status}): Auto won't send this one by itself</> : null}</li>))}</ul></div>
+        </div>
+      )}
+
       {l.scam_score >= 30 && (
         <div className="alert alert-bad"><AlertTriangle size={18} />
           <div><b>Scam risk {l.scam_score}/100</b><ul>{l.scam_reasons.map((r) => <li key={r}>{r}</li>)}</ul>

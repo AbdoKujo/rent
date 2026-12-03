@@ -365,8 +365,31 @@ def user_of(db: Session, user_id: int) -> User | None:
     return db.get(User, user_id)
 
 
+NOT_CONTACTED = ("draft", "approved", "failed")  # nothing reached the landlord (failed = before or without Send)
+
+
+def contacted_twin(db: Session, listing: Listing, user_id: int) -> Listing | None:
+    """A listing that may be this same flat (`extra.maybe_same`: same area, rent and size, a text that can't tell)
+    which you already applied to, or are talking with."""
+    from ..models import Conversation
+
+    ids = [i for i in (listing.extra or {}).get("maybe_same") or [] if isinstance(i, int)]
+    for twin in db.scalars(select(Listing).where(Listing.id.in_(ids))) if ids else []:
+        app = db.scalar(select(Application).where(Application.user_id == user_id,
+                                                  Application.idempotency_key == idempotency_key(twin, user_id)))
+        if app is not None and app.status not in NOT_CONTACTED:
+            return twin
+        if db.scalar(select(Conversation.id).where(Conversation.user_id == user_id, Conversation.listing_id == twin.id)):
+            return twin
+    return None
+
+
 def auto_block(db: Session, listing: Listing, profile: SearchProfile, match: Match | None = None) -> str | None:
     """Why this search's Auto must not send this listing by itself (it becomes a draft instead)."""
+    twin = contacted_twin(db, listing, profile.user_id)
+    if twin is not None:
+        return (f"maybe the same flat as the {get_connector(twin.source).label} listing you already applied to "
+                "(same area, rent and size): check before sending")
     match = match or db.scalar(select(Match).where(Match.listing_id == listing.id, Match.profile_id == profile.id))
     if match is None:
         return None

@@ -55,7 +55,9 @@ happened.
 4. **Absence of evidence is not evidence.** One look that shows nothing new does not prove there is nothing new.
    Before concluding "nothing is missing" or "this can't happen", say what would prove it wrong, and go look for
    exactly that. *21/11: "PAP pages 3-6 hold nothing new" came from one look; the next day 21 studios were on
-   pages 4-8.*
+   pages 4-8. 22/11: I wrote a PAP stop rule on "new and re-dated listings only arrive at the top" without measuring
+   the order over the whole list; PAP sorts by day only, the day's new listings sat on pages 8-11, rent read page 1
+   and missed 47 in a day ("13 found, 0 new" at every run). Measure a platform's order before relying on it.*
 5. **Prove a guarantee before stating it, across every path.** Before telling the user "this is never sent /
    never lost / never shown", find every code path that can do it (sending: the matched event, the catch-up,
    re-sends of too-long messages, the extension) and write a test with realistic data and the user's real
@@ -75,6 +77,9 @@ happened.
    alarm was minutes away.*
 9. **When unsure, fail towards cost, never towards loss.** An approximation (a box for "inside Paris") hides cases
    silently; real data (the shapes) or a safe fallback (one more request, a "to verify" flag, a draft) never does.
+   *24/11: two listings with the same postcode, rent ±3 % and surface ±1 m² were folded as one flat, and the second
+   vanished from every view; 152 of the 236 folds were other flats (PAP r466300211, matched by an Auto search, never
+   seen). Merging needs proof (the same text); a doubt shows both and only holds the automatic send.*
 10. **Say how I know.** In a report, each claim says how it was checked ("compared with Leboncoin's own search",
     "rent's logs say", "tests only", "not verified"). Never "verified" for something seen only through rent's own
     eyes. When I find I was wrong earlier, say so first, plainly, and correct the living documents.
@@ -130,8 +135,9 @@ sections touched). Keep it short; the detail lives in git and `regle.md`.
 
 Before starting any feature, **read the relevant sections of `regle.md`** and the "État en cours" of
 `historique.md`: the rules there win over assumptions. Note: `persona.md`, `CLAUDE.md`, `regle.md`,
-`regle_production.md` and `historique.md` are tracked in git since 23/11: each branch has its own version (on
-`browser-edition` they describe the browser edition), so update the copy of the branch you are working on.
+`regle_production.md` and `historique.md` are tracked in git since 23/11. `persona.md` describes the code of its own
+branch; `regle.md`, `regle_production.md` and `historique.md` are product-wide: after editing them in one worktree, copy
+them to the others (`C:\Workspace\rent` = main, `rent-browser` = browser-edition, `rent-mobile` = mobile-edition).
 
 ---
 
@@ -177,7 +183,8 @@ codebase for a future open-source release, and a **mobile app** planned later on
   conversation found outside the app means "already contacted").
 - Auto-send only through `policy_check`: pause switch, a paired browser, not logged out of the platform,
   scam check (user can switch it off), AI wait (only when an AI provider is set), daily limit per search. Before
-  that, `auto_block`: under the search's `auto_min_score` or `verify` → a draft, never a send.
+  that, `auto_block`: under the search's `auto_min_score`, `verify`, or "maybe the same flat" as one already contacted
+  (`contacted_twin`) → a draft, never a send.
 - Catch-up: matches of the last N hours (default 6) that couldn't go out (sending paused, browser offline) are
   sent as soon as they can, **only if they arrived after the search was armed** or were ticked when arming.
 - A missing piece of information never hides a listing; a hint keeps it flagged "to verify".
@@ -209,7 +216,7 @@ backend/                    FastAPI app (Python 3.12, uv)
     worker.py               Crawl loops per platform, dispatcher, AI, commute, e-mail, catch-up, conversations
     conversations.py        Replies: linking threads to applications, dedup, notices filter, quick replies, auto-reply, e-mail
     connectors/             One per platform (discover / fetch_details) + browser.py (Anubis) + parsing.py
-    pipeline/               process (ingest, matching per user, `place_at_station`, `repair_positions`), matching (requirements + 3-part score), criteria, signals
+    pipeline/               process (ingest, matching per user, `place_at_station`, `repair_positions`, `repair_duplicates`), dedup (the same flat?), matching (requirements + 3-part score), criteria, signals
                             (exclusions), prefs (inheritance, weights), areas (+ sectors), geo, rent_control, scam, commute, events
     apply/applier.py        Drafts, policy_check, queue for the extension, record_result, catch_up, claim expiry
     apply/versions.py       Shorter versions of a template, platform message limits (known / learned), best fit
@@ -217,7 +224,7 @@ backend/                    FastAPI app (Python 3.12, uv)
     ingest/                 email_alerts (IMAP read-only: alerts, platform notifications, direct replies), mail_send (SMTP answers)
     notify/                 channels (in-app, ntfy, webhook, e-mail) + render
     api/                    One router per area (see endpoints below)
-  tests/                    pytest (132 tests): conftest = hosted mode, registered clients, no external notification calls
+  tests/                    pytest (138 tests): conftest = hosted mode, registered clients, no external notification calls
   data/                     rent.db, documents/, geo/, debug/ (extension outlines + ext-log.jsonl), snapshots/ — git-ignored
 frontend/                   React 18 + Vite + TS dashboard ("Paris plaque" design)
   src/api.ts                Typed client (cookie session + X-Requested-With: rent) and all types
@@ -235,7 +242,8 @@ extension/                  MV3 extension, Chrome + Firefox (manifest has servic
 Dockerfile, docker-compose.yml, Caddyfile, .env.example   Hosted deployment (Postgres + API + worker + Caddy)
 extension.md                How to install the extension (temporary / permanent, every browser)
 README.md                   Overview, editions, deployment
-start.ps1                   Starts backend + dashboard in two windows
+start.ps1                   Starts backend + dashboard when runtimes are already installed
+run.ps1, run.md              Fresh Windows setup: install runtimes/dependencies and launch in local mode
 persona.md, regle.md, regle_production.md, historique.md   Living documents (see above), tracked in git (one version per branch)
 ```
 
@@ -284,10 +292,14 @@ for any mission that touches these areas.
 - Depth (regle.md §3, 22/11): every list is sorted by (re)publication and republished old listings fill the top, so a
   crawl reads back to where the last COMPLETE crawl was (`SourceState.caught_up_at`, `SearchQuery.since` = it − 3 h):
   Leboncoin by `index_date` (bump date), La Carte des Colocs by `published_at` (batches of 30 via `filters.offset`,
-  `sortBy: "published_at DESC"`, ≤ 10 per city), both with `base.older_than`; PAP cards have no date → stop when
-  `base.reached_previous` sees 3 listings in a row in the order of the previous crawl's list (`data/pap_order.json`,
-  per search URL, saved only after a complete read), ≤ 12 pages. A connector that keeps partial results after a
-  deeper page fails sets `query.incomplete` → `caught_up_at` is not moved. `mostly_new` = only the first crawl of a list
+  `sortBy: "published_at DESC"`, ≤ 10 per city), both with `base.older_than`. **PAP is read whole at every crawl**
+  (23/11): it sorts by (re)publication DAY only, re-dates most listings daily and puts the day's new ones anywhere in
+  the day's block (pages 8-11 on 23/11); cards show no date. Each list is read to its last page (`MAX_PAGES` 25 =
+  PAP's limit, page 26 = page 1 again: stop when the address PAP answers is not page N, or a page brings nothing new);
+  a list over `BAND_MAX` (200) is cut in price bands (`split_band`, `…-jusqu-a-1400-euros` + `…-entre-1401-et-2835-
+  euros`): promoted cards repeat on every page, 25 pages held 303 of 399. ≈ 30 pages, 2.5 min per crawl. A connector
+  that keeps partial results after a deeper page fails sets `query.incomplete` → `caught_up_at` is not moved.
+  `mostly_new` = only the first crawl of a list
 - Offline (`base.is_offline`: a name that doesn't resolve, curl / httpx / Windows wording) is kind `offline`: retried
   after 60 s (`OFFLINE_RETRY`), no `connector.unhealthy` alert, health "offline". Each query has `QUERY_TIMEOUT` (10 min)
 - Coverage (regle.md §3, 22/11): each successful run stores `ConnectorRun.coverage` {asked, seen, found} = the Paris
@@ -313,7 +325,8 @@ for any mission that touches these areas.
   **auto_armed_at**, **auto_catchup_ids**, template, applicants
 - `Listing` (shared): source, source_id, url, title, description, type, price, charges, deposit, agency_fees, surface,
   rooms, furnished, housemates, location + geo_precision, dates, owner_type, images, dpe, rent_control, scam_score,
-  ai, duplicate_of_id, extra (backlog flag); `UserListing` (user status / notes / commute: per place name, band,
+  ai, duplicate_of_id (the same flat on another platform: folded, hidden from lists), extra (backlog flag, **maybe_same**
+  = ids of listings that may be this flat, both sides, **unfolded_from** = folded by the old rule, repaired 24/11); `UserListing` (user status / notes / commute: per place name, band,
   visits, favorite, minutes, via transit|bike|walk, transit/bike/walk_minutes, mode estimate|transit);
   `Match` (per profile: score, passed, reasons with kind `?`, **verify**, **near**, **breakdown**)
 - `Event` + `EventDelivery` (durable outbox: notify:<channel>, applier), `NotificationChannel`, `Notification`
@@ -335,7 +348,8 @@ for any mission that touches these areas.
 /auth            config · register · login · logout · me · password · forgot · reset · sessions (+DELETE) · DELETE account
 /profiles        CRUD (POST/PUT take confirm_auto + catch_up_ids; 409 when Auto isn't confirmed) · /features · /options ·
                  POST /preview (writes nothing) · POST /{id}/duplicate (fixed paths registered before /{id})
-/listings        list (filters, matched=passed|all|nearly) · /map · /{id} · PATCH (user status/notes) · /import · /{id}/analyze · /{id}/duplicates
+/listings        list (filters, matched=passed|all|nearly; folded duplicates left out; q also = a link or a platform number
+                 (`listing_ref`); limit ≤ 1000) · /map · /{id} (+ maybe_same) · PATCH (user status/notes) · /import · /{id}/analyze · /{id}/duplicates
 /applications    list (+ length {weight, limit, over}, fitting_version) · /too-long · /resend-fitting · /{id} · POST (draft) ·
                  PATCH (a changed message = "edited" unless it is a version) · /regenerate · /check · /send (400 when too long) ·
                  /{id}/versions · /{id}/version (switch) · /{id}/resend-short (your click) · /cancel · DELETE
@@ -356,7 +370,12 @@ for any mission that touches these areas.
 
 **Services and loops (do not replace, only extend):**
 - `pipeline/process.py` — `ingest` (shared enrichment), `UserContext.load`, `evaluate_matches` (one alert per flat
-  per user; when several searches match, the one allowed to apply wins: Auto > Draft > Alert)
+  per user; when several searches match, the one allowed to apply wins: Auto > Draft > Alert), `find_duplicate`
+  (postcode + rent ±3 % + surface ±1 m² only make candidates; `dedup.verdict` decides) + `link_maybe_same`
+- `pipeline/dedup.py` (regle.md §3, 24/11) — `verdict(a, b)` → same (≥ 30 % of the shorter text found as 4-word
+  sequences in the other, no conflicting floor) | different (< 10 %, same language, ≥ 8 sequences each) | maybe (too
+  short, another language, in between, the same text on another floor); `shared`, `floors` (text + Leboncoin's `floor`
+  field), `language`. Measured on the 236 real folds of 24/11: copies 0.36-1.0, other flats 0-0.07
 - `pipeline/matching.py` — `evaluate(profile, listing, now, commute, prefs)` → requirements (`fail(text, near)`,
   `flag(text)`), three sub-scores weighted by `prefs.weights`, adjustments, caps; `criteria.py` (`FEATURES`),
   `signals.py` (`check` → yes | maybe per exclusion), `prefs.py` (`UserPrefs`, `effective`, `CLEANERS`),
@@ -366,7 +385,8 @@ for any mission that touches these areas.
   (+ `fit_reason`), `queue_application` (+ `apply_best`), `record_result` (sent, uncertain, failed, needs_user, dry_run_ok,
   **already_contacted**; + version / text / limit / reason "too_long"), `expire_stale_claims`, `handle_matched_event`,
   `catch_up` (also re-sends an Auto application refused as too long once a version fits, `too_long_failure`, attempts < 3),
-  `auto_block`, `armed_for` (false for a silently imported listing, `extra.backlog`, whatever its date, unless ticked when
+  `auto_block` (+ `contacted_twin`: a `maybe_same` listing you applied to, not draft / approved / failed, or talk with),
+  `armed_for` (false for a silently imported listing, `extra.backlog`, whatever its date, unless ticked when
   arming; also checked on the matched-event path), `release_queued`
 - `apply/versions.py` — `KNOWN_LIMITS` (PAP 1000, measured), `platform_limits` (AppSetting `platform_limits`, learned from
   the extension, shared), `learn_limit`, `weight` (UTF-16 + each line break counts 2), `clean_versions`, `fill`,
@@ -410,7 +430,8 @@ for any mission that touches these areas.
   activity log → `data/debug/ext-log.jsonl` (`inbox_scan`, `inbox_conversation`, `inbox_done`, `task_timeout`…).
 
 ### Frontend (`frontend/src`)
-- Pages: `Feed` (grid / split / map, filters in the URL), `Applications` (board; drawer with tabs **Application** and
+- Pages: `Feed` (grid / split / map, filters in the URL, `?listing=<id>` opens a drawer, 150 cards then "Show more",
+  header "N listings, M shown"), `Applications` (board; drawer with tabs **Application** and
   **Listing details**, live explanation while the browser works, catch stuck jobs), `Messages` (answered only, thread,
   quick replies, AI suggestion, auto-reply, visit), `Searches` (explicit Alert / Draft / Auto, `ArmDialog`,
   `SectorsEditor`, preview, duplicate; `CriteriaEditor` = "I want" / "I don't want"), `Dossier` (tabs My dossier /
@@ -419,7 +440,8 @@ for any mission that touches these areas.
   re-send what was refused as too long), `Sources`
   (read-only for non-admins), `Settings` (+ `ExtensionPanel`, `AIProviders` scope mine), `Admin` (admins, hosted only).
 - `listing.tsx`: `ListingDetail` (feed drawer) and `ListingBody` (the same view inside an application), with
-  `ScoreBreakdown`, the "to verify" and "nearly" pills and the travel card. Feed views: Matches, Nearly, Saved, Everything.
+  `ScoreBreakdown`, the "to verify" and "nearly" pills and the travel card, and "Maybe the same flat as another
+  listing" (`ListingOut.maybe_same`: link, your application's status). Feed views: Matches, Nearly, Saved, Everything.
 - `App.tsx` `StatusStrip`: "Auto on: N searches" on every page.
 - Auth: `AuthGate` (local mode shows no screen), `switchUser` drops every cached query of the previous account.
 - Design: "Paris plaque" (enamel blue, cream paper, metro roundels), `styles.css` + `map.css`, lucide icons.
@@ -621,6 +643,7 @@ cd frontend; npm run dev                           # dashboard on http://localho
 cd frontend; npx tsc --noEmit -p .                 # type-check
 npx web-ext lint --source-dir extension            # extension (Firefox rules)
 ```
+For a fresh Windows PC, `.\run.ps1` installs Python 3.12, Node.js LTS, `uv`, project dependencies and Playwright Chromium, then starts the API/worker and dashboard in local mode. It stores that install's data in `%LOCALAPPDATA%\rent` and requires an explicit confirmation before starting with an existing database. See `run.md`.
 Lint Python with `uvx ruff check rent tests --select F`. Docker: `docker compose -p renttest -f docker-compose.yml
 -f <override with ports 8001> up -d` to test the hosted stack, then `down -v`.
 
@@ -630,8 +653,16 @@ Lint Python with `uvx ruff check rent tests --select F`. Docker: `docker compose
   debug outlines), `*.db`, keys, caches, `node_modules`, builds. The five living documents are tracked (23/11).
   Before a commit, scan the staged files for keys and personal data.
 - Branch `browser-edition` (from `main`, 23/11): the browser edition (no Python backend, no server, database in the
-  browser, dashboard on Vercel, `regle.md` §1). `main` keeps the Python edition as it is; never merge one into the other
-  without my say.
+  browser, dashboard on Vercel, `regle.md` §1). Branch `mobile-edition` (from `browser-edition`, 23/11): the phone app on
+  the same engine. `main` keeps the Python edition as it is; never merge one into the other without my say. Engine
+  changes are written on `browser-edition`, then merged into `mobile-edition` (proposed, `regle.md` §1).
+- One folder per branch, git worktrees of the same repository (23/11): `C:\Workspace\rent` = `main` (my real rent: the
+  backend `.venv`, `backend/data/`), `C:\Workspace\rent-browser` = `browser-edition`, `C:\Workspace\rent-mobile` =
+  `mobile-edition`. A commit made in one folder is seen from the others (`git log <branch>`); a branch can be checked out
+  in one folder only, so never `git checkout` another branch inside a folder. Only `rent` has the Python `.venv` and the
+  real data: the Python scripts of the other branches run with `C:\Workspace\rent\backend\.venv\Scripts\python.exe`.
+- On GitHub since 23/11: `browser-edition` and `mobile-edition` (each tracks `origin/<branch>`). `main` on GitHub is
+  still the 22/11 commit until I ask to push it.
 - No deployment is running: the Docker stack is ready (`docker-compose.yml`, `.env.example`) for when I host it.
 
 ---
@@ -674,14 +705,16 @@ A task is **complete** when:
 | Two writes at once on SQLite | `get_db` already opens writes with `BEGIN IMMEDIATE`; worker sessions stay deferred |
 | "database is locked" on a GET | A reading (deferred) transaction that then writes fails at once when anyone wrote meanwhile, whatever the timeout. A GET that writes: `@writes`; bookkeeping during auth: `_mark_used` |
 | "Missing listings" | Measure first: was the PC asleep (no runs at all, `Get-WinEvent` Kernel-Power 42/107; sleep is 2 h on AC), the source offline / blocked, or the listing stored but not matched (`matches.reasons`)? Then audit: read the platform as deep as the last days with the search's own budget **and the places the website itself would send** (never rent's own query: the 22/11 morning audit reused rent's Leboncoin places and found "0 missed" while Paris was never searched), compare with `listings` / `matches`. Also look at WHERE the stored listings come from (postcodes per day): a source that is "ok" can answer for part of the area only (Sources "Only part of Paris"). A page that is "all known" is not the end of what's new: republished listings are known |
-| PAP order and dates | Cards have no date; "Publié le" on the listing page is the (re)publication date. `-tri-date-asc`, `-tri-prix-asc` exist; `-tri-date-desc` is the default (redirects to the plain URL). `ws.pap.fr/immobilier/annonces` is a 404 |
+| PAP order and dates | Cards have no date; "Publié le" on the listing page is the (re)publication date, by DAY, and most listings are re-dated every day: on 23/11 everything sampled from page 1 to 9 said "Publié le 23 novembre", listings first seen weeks ago included, and the day's new ones were on pages 8-11. So no page tells where "new" ends: never stop reading PAP early. `-tri-date-desc` is the default (redirects to the plain URL), `-tri-date-asc`, `-tri-prix-asc` exist, no date filter. 25 pages at most (page 26 = page 1); a price range is `-entre-1001-et-2835-euros`. A listing page without the `/json/contact-annonceur-send` form cannot be contacted ("No contact button found" is then true). `ws.pap.fr/immobilier/annonces` is a 404 |
 | Sources red after the PC wakes | Mostly `offline` (DNS: the Wi-Fi drops after waking), not the platforms. Only `blocked` is a platform refusing us; never press "Check now" repeatedly on it |
 | Probing a platform by hand | Space requests 5 s+, never on a platform that just refused us (Leboncoin / DataDome); a scratch script that imports another runs its `asyncio.run` again |
 | Silently imported listings | `ingest(silent=True)` = `extra.backlog`: no alert AND never Auto (`armed_for`). A catch-up script must never rely on dates: on 22/11 the 24 h Auto catch-up queued 8 of them 30 s after the restart; check `applications` right after restarting |
 | Leboncoin search places | Never mix a circle (`lbc.City`, lat/lng/radius) with a department or a town by postcode in one search: Leboncoin answers for the circles only. Build places with `leboncoin.places` |
 | "Blocked by DataDome" | lbc throws the answer away: re-send ONE request yourself and read the captcha URL's `t=`: `it` = interstitial (device check: identity / cookie problem, not a ban), `bv` = banned connection. For ~2 min after any refusal everything from this connection is refused: wait before the next test |
 | `uvicorn` access logs | They are only in my backend window; diagnose from the database and `data/debug/` |
-| Test listings folded as duplicates | Same postcode, price within 3 %, surface within 1 m² = the same flat (`find_duplicate`), across every test file: give unique price/surface, or a postcode of your own (`test_versions.py` uses 75017) |
+| Test listings folded as duplicates | Same postcode, price within 3 %, surface within 1 m² makes a candidate across every test file; it is folded only when the texts are copies (`dedup.verdict`). `_flat`'s default text is 4 words: "maybe", never folded, but `maybe_same` holds Auto when the other one was sent. To test a real duplicate give both the same long text (`test_dedup.py`); otherwise unique price/surface or a postcode of your own (75020, 75009, 75003: `test_dedup.py`; 75017: `test_versions.py`) |
+| "I don't see it in the dashboard" | Run the dashboard's own query for the user on a copy (`run_query`, the feed's filters, limit 150) and find the listing's position under each sort and search before touching anything; give the user `http://localhost:5173/?listing=<id>`. 24/11: it was 12th in Matches, but past the 150 loaded when sorted by score or price, and the search box didn't know links |
+| A crawled listing missing from the feed | Check `duplicate_of_id` first: a folded listing is in no list, gets no alert (the key is the other flat's) and no application (`u{user}:flat:{other}`). Compare the two texts with `dedup.verdict` and the platform's own pages. 24/11: 152 of 236 folds were other flats (PAP r466300211) |
 | A PAP application "uncertain" with a long message | PAP's box takes 1 000 characters (line breaks count 2) and answers "Ce message est trop long." while the extension sees no confirmation: the drawer offers the version that fits; never re-send it without the user's click |
 | Testing the extension end-to-end | Real extension in Playwright Chromium (`--headless=new`, `--host-resolver-rules=MAP * 127.0.0.1` so no real platform is reachable), API on 8001 in local mode, a fake site on 18791 built from the real page; call `pair(...)` and `poll()` through the service worker |
 | The test dashboard on 5174 stops in the middle of a run | Started from a Bash background job it can die: start it with PowerShell `Start-Process cmd /c "npx vite --port 5174 --strictPort"` |

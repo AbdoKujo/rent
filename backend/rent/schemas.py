@@ -173,6 +173,8 @@ class ListingOut(ORM):
     travel_week_minutes: int | None = None
     application_id: int | None = None
     application_status: str | None = None
+    # listings that may be this same flat (same area, rent and size, a text that can't tell), with your application
+    maybe_same: list[dict[str, Any]] = []
 
 
 class ListingPatch(BaseModel):

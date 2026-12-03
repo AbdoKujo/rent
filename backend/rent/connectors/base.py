@@ -72,7 +72,8 @@ def is_offline(exc: BaseException | None) -> bool:
 def mostly_new(items: list[ListingData], known: set[str] | frozenset[str]) -> bool:
     """Half the page or more is listings rent has never stored. Only a fallback for the very first crawl of a
     list: republished old listings ("remontées") are known but fill the top pages, so on its own this rule
-    stopped at page 1 while new listings sat on page 4 (PAP, 22/11). See `older_than` and `reached_previous`."""
+    stopped at page 1 while new listings sat on page 4 (PAP, 22/11). See `older_than`. A list whose cards show no
+    date (PAP) has no safe place to stop: it is read whole (pap.py, 23/11)."""
     if not items:
         return False
     return 2 * sum(1 for i in items if i.source_id not in known) >= len(items)
@@ -83,27 +84,6 @@ def older_than(dates: list[datetime | None], since: datetime | None) -> bool:
     publication): this page already goes back before `since`, so the rest was there at the last crawl."""
     known = [d for d in dates if d is not None]
     return bool(since is not None and known and min(known) < since)
-
-
-def reached_previous(ids: list[str], previous: list[str], run: int = 3) -> bool:
-    """A list sorted by (re)publication whose cards show no date (PAP): True once this page holds `run` listings
-    that were also next to each other, in the same order, in the previous crawl's list. New and republished
-    listings only ever arrive at the top, so everything below that point was there, and read, last time.
-    Cards that repeat on every page (promoted) and gaps of a listing or two (rented meanwhile) are tolerated."""
-    counts: dict[str, int] = {}
-    for sid in previous:
-        counts[sid] = counts.get(sid, 0) + 1
-    pos = {sid: i for i, sid in enumerate(previous) if counts[sid] == 1}
-    chain, last = 0, None
-    for sid in ids:
-        p = pos.get(sid)
-        if p is None:
-            continue  # new, or promoted: says nothing about where we are
-        chain = chain + 1 if last is not None and 0 < p - last <= 3 else 1
-        last = p
-        if chain >= run:
-            return True
-    return False
 
 
 @dataclass

@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 from ..connectors.base import ListingData
 from ..db import utcnow
 from ..models import Listing, Match, Place, SearchProfile, UserListing, UserSetting
-from . import commute, geo, matching, rent_control, scam
+from . import commute, dedup, geo, matching, rent_control, scam
 from .prefs import UserPrefs
 from .events import emit
 
@@ -170,7 +170,8 @@ def enrich(db: Session, listing: Listing) -> None:
     """Shared enrichment: precision, rent control, scam heuristics, cross-platform dedup."""
     listing.geo_precision = geo_precision(listing)
     refresh_scores(listing)
-    listing.duplicate_of_id = find_duplicate(db, listing)
+    listing.duplicate_of_id, maybe = find_duplicate(db, listing)
+    link_maybe_same(listing, maybe)
 
 
 def refresh_scores(listing: Listing) -> None:
@@ -184,10 +185,13 @@ def refresh_scores(listing: Listing) -> None:
     listing.scam_score, listing.scam_reasons = scam.score(listing, listing.rent_control, listing.ai)
 
 
-def find_duplicate(db: Session, listing: Listing) -> int | None:
-    """Same flat on another platform: same postcode, price within 3%, surface within 1 m²."""
+def find_duplicate(db: Session, listing: Listing) -> tuple[int | None, list[Listing]]:
+    """The same flat on another platform (folded into it), and the ones it may be (`dedup`, regle.md section 3).
+
+    Same postcode, price within 3 % and surface within 1 m² only make a candidate: the text decides (24/11: 152 of the
+    236 listings folded on those numbers alone were other flats, hidden and never applied to)."""
     if not (listing.postal_code and listing.price and listing.surface):
-        return None
+        return None, []
     since = utcnow() - timedelta(days=30)
     candidates = db.scalars(
         select(Listing).where(
@@ -197,7 +201,51 @@ def find_duplicate(db: Session, listing: Listing) -> int | None:
             Listing.price.between(listing.price * 0.97, listing.price * 1.03),
         ).order_by(Listing.first_seen_at)
     ).all()
-    return candidates[0].id if candidates else None
+    verdicts = [(c, dedup.verdict(listing, c)) for c in candidates]
+    same = next((c.id for c, v in verdicts if v == dedup.SAME), None)
+    return same, [] if same else [c for c, v in verdicts if v == dedup.MAYBE]
+
+
+MAYBE_SAME_MAX = 5
+
+
+def link_maybe_same(listing: Listing, others: list[Listing]) -> None:
+    """Remember, on both sides, that two listings may be the same flat: Auto then never sends one when you already
+    applied to the other (`applier.contacted_twin`), whichever of the two came first."""
+    for other in others[:MAYBE_SAME_MAX]:
+        for a, b in ((listing, other), (other, listing)):
+            ids = [i for i in (a.extra or {}).get("maybe_same") or [] if i != b.id]
+            a.extra = {**(a.extra or {}), "maybe_same": [*ids, b.id][-MAYBE_SAME_MAX:]}
+
+
+def repair_duplicates(db: Session) -> dict[str, int]:
+    """One-time repair (24/11): listings folded on the numbers alone that the text says are another flat are shown
+    again. Silently (`extra.backlog`): no alert, and Auto never sends them (`armed_for`): found late, yours to send.
+    Their applications move to their own flat's key, so the flat they were folded into can't take them for its own
+    and nothing is ever applied twice. Returns how many stayed folded, were unfolded, and are "maybe" the same."""
+    from ..models import Application
+
+    counts = {"same": 0, "different": 0, "maybe": 0, "applications": 0}
+    for listing in db.scalars(select(Listing).where(Listing.duplicate_of_id.is_not(None))).all():
+        canonical = db.get(Listing, listing.duplicate_of_id)
+        if canonical is None:
+            continue
+        verdict = dedup.verdict(listing, canonical)
+        counts[verdict] += 1
+        if verdict == dedup.SAME:
+            continue
+        listing.duplicate_of_id = None
+        listing.extra = {**(listing.extra or {}), "backlog": True, "unfolded_from": canonical.id}
+        if verdict == dedup.MAYBE:
+            link_maybe_same(listing, [canonical])
+        for app in db.scalars(select(Application).where(Application.listing_id == listing.id)):
+            old, new = f"u{app.user_id}:flat:{canonical.id}", f"u{app.user_id}:flat:{listing.id}"
+            if app.idempotency_key == old:
+                app.idempotency_key = new
+                counts["applications"] += 1
+    db.flush()
+    log.info("duplicates repaired: %s", counts)
+    return counts
 
 
 def apply_mode_for(profile: SearchProfile, source: str) -> str:

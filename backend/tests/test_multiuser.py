@@ -413,8 +413,9 @@ def test_catch_up_after_pause_and_after_switching_auto_on(app, make_client):
     c.patch("/api/settings", json={"values": {"sending_paused": True}})
     auto = c.post("/api/profiles", json={**SEARCH, "name": "auto", "apply_modes": {"pap": "auto"}, "confirm_auto": True}).json()
     _ingest(_flat("889001", title="Arrived while paused", price=640, surface=31))
-    for _ in range(3):
-        asyncio.run(dispatch_once())
+    for _ in range(20):  # every test's 75011 search matches it: drain everything, not 3 rounds of 50
+        if not asyncio.run(dispatch_once(limit=200)):
+            break
     lid = _by_title(c, auto["id"], "Arrived while paused")
     assert _apps(c)[lid]["status"] == "draft"  # held: sending was paused
     _age(lid, 120)  # two hours later...

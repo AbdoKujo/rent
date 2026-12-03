@@ -13,11 +13,14 @@ def test_lowering_the_auto_minimum_asks_and_saves(make_client):
     search = {**SEARCH, "name": "widen", "postal_codes": ["75017"], "sources": ["pap", "leboncoin"],
               "apply_modes": {"pap": "assisted", "leboncoin": "auto"}, "auto_min_score": 100, "confirm_auto": True}
     prof = c.post("/api/profiles", json=search).json()
-    # the same flat on PAP (Draft here) and on Leboncoin (Auto): the Leboncoin one is the duplicate
-    _ingest(_flat("991101", title="Studio Batignolles", postal_code="75017", price=777, surface=23,
+    # the same flat on PAP (Draft here) and on Leboncoin (Auto): the Leboncoin one is the duplicate (the same text:
+    # the numbers alone never make two listings one flat, regle.md section 3, 24/11)
+    text = ("Studio meublé de 23 m² aux Batignolles, au 3e étage avec ascenseur, pièce de vie lumineuse sur rue calme, "
+            "cuisine équipée, salle d'eau avec WC, à deux pas du métro Brochant et du square des Batignolles.")
+    _ingest(_flat("991101", title="Studio Batignolles", postal_code="75017", price=777, surface=23, description=text,
                   url="https://www.pap.fr/annonces/appartement-paris-17e-75017-r991101"))
     _ingest(_flat("991102", source="leboncoin", title="Studio Batignolles meublé", postal_code="75017", price=777, surface=23,
-                  url="https://www.leboncoin.fr/ad/locations/991102"))
+                  description="Appartement de 23m2 " + text, url="https://www.leboncoin.fr/ad/locations/991102"))
     with session_scope() as db:  # lists fold duplicates away: read it directly
         lbc = db.scalar(select(Listing).where(Listing.source == "leboncoin", Listing.source_id == "991102"))
         lbc = {"id": lbc.id, "duplicate_of_id": lbc.duplicate_of_id}

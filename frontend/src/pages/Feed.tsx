@@ -16,6 +16,9 @@ const defaultMode = (): Mode => {
   return window.innerWidth >= 1200 ? "split" : "grid";
 };
 
+const PAGE = 150;
+const MAX_CARDS = 1000; // the API's limit: past it, the filters narrow the list
+
 const SORTS = [
   { value: "newest", label: "Newest first" }, { value: "score", label: "Best match" }, { value: "price", label: "Cheapest" },
   { value: "price_m2", label: "Cheapest per m²" }, { value: "surface", label: "Biggest" }, { value: "published", label: "Recently published" },
@@ -49,9 +52,14 @@ export default function Feed() {
   const profiles = useQuery({ queryKey: ["profiles"], queryFn: api.profiles });
   const places = useQuery({ queryKey: ["places"], queryFn: api.places });
   const listBbox = searchAsMove && mode !== "grid" ? bbox : null;
+  // the page holds PAGE cards, then PAGE more on demand: never a silent cut (24/11: 538 matches, 150 shown, the rest
+  // out of reach when sorted by score or price)
+  const [limit, setLimit] = useState(PAGE);
+  const listKey = JSON.stringify([filters, listBbox]);
+  useEffect(() => setLimit(PAGE), [listKey]);
   const listings = useQuery({
-    queryKey: ["listings", filters, listBbox],
-    queryFn: () => api.listings({ ...apiParams(filters, listBbox), sort: filters.sort, limit: 150 }),
+    queryKey: ["listings", filters, listBbox, limit],
+    queryFn: () => api.listings({ ...apiParams(filters, listBbox), sort: filters.sort, limit }),
     refetchInterval: 20_000, placeholderData: (prev) => prev,
   });
   const mapData = useQuery({
@@ -60,6 +68,7 @@ export default function Feed() {
     enabled: mode !== "grid", refetchInterval: 30_000, placeholderData: (prev) => prev,
   });
   const items = listings.data?.items || [];
+  const total = listings.data?.total ?? 0;
   const chips = activeChips(filters);
   const fitKey = JSON.stringify({ ...filters, q: filters.q, sort: undefined });
 
@@ -85,12 +94,22 @@ export default function Feed() {
           : "No listings with these filters."}
     </Empty>
   ) : (
-    <div className={mode === "split" ? "feed feed-split" : "feed"}>
-      {items.map((l, i) => (
-        <ListingCard key={l.id} l={l} index={i} hot={l.id === hovered || l.id === selected}
-          onHover={mode !== "grid" ? setHovered : undefined} onOpen={() => openListing(l.id)} />
-      ))}
-    </div>
+    <>
+      <div className={mode === "split" ? "feed feed-split" : "feed"}>
+        {items.map((l, i) => (
+          <ListingCard key={l.id} l={l} index={i} hot={l.id === hovered || l.id === selected}
+            onHover={mode !== "grid" ? setHovered : undefined} onOpen={() => openListing(l.id)} />
+        ))}
+      </div>
+      {total > items.length && (
+        <div className="row" style={{ justifyContent: "center", margin: "18px 0" }}>
+          {limit < MAX_CARDS
+            ? <button className="btn" disabled={listings.isFetching} onClick={() => setLimit(Math.min(limit + PAGE, MAX_CARDS))}>
+                {listings.isFetching ? <span className="spinner" /> : null} Show more ({items.length} of {total} shown)</button>
+            : <span className="faint small">The first {items.length} of {total} are shown: narrow the filters to see the others.</span>}
+        </div>
+      )}
+    </>
   );
 
   const map = (
@@ -105,7 +124,7 @@ export default function Feed() {
         <div>
           <h1 className="page-title">Live feed</h1>
           <p className="page-sub">
-            {listings.data ? `${listings.data.total} listings` : "…"}{listBbox ? " in this map area" : ""}
+            {listings.data ? `${total} listing${total === 1 ? "" : "s"}${total > items.length ? `, ${items.length} shown` : ""}` : "…"}{listBbox ? " in this map area" : ""}
             {mode !== "grid" && mapData.data?.without_position ? ` · ${mapData.data.without_position} without location` : ""} · refreshes every 20 s
             {filters.view === "nearly" ? " · these miss one requirement by a hair: never alerted, never sent" : ""}
           </p>
@@ -140,7 +159,7 @@ export default function Feed() {
         </select>
         <div className="search-box">
           <Search size={15} />
-          <input placeholder="Search text, street, 75011…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input placeholder="Search text, street, 75011, a listing link…" value={q} onChange={(e) => setQ(e.target.value)} />
           {q && <button onClick={() => setQ("")} aria-label="Clear"><X size={14} /></button>}
         </div>
         <button className={`btn ${chips.length ? "btn-primary" : ""}`} onClick={() => setShowFilters(true)}>

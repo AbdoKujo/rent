@@ -26,6 +26,9 @@ becomes admin and adopts everything that was there (searches, dossier, applicati
 
 ## Run it from source
 
+For a fresh Windows PC without Python or Node.js, follow [run.md](run.md) and run `.\run.ps1`
+to install the prerequisites and start the local edition.
+
 ```powershell
 # once
 cd backend;  uv sync;  uv run playwright install chromium
